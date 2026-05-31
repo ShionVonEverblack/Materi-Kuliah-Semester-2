@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_5d3d6e9db5885e6eb715b5d670dab6c4 {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+</head>
+<body>
+    
+    
+            <div class="folium-map" id="map_5d3d6e9db5885e6eb715b5d670dab6c4" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_5d3d6e9db5885e6eb715b5d670dab6c4 = L.map(
+                "map_5d3d6e9db5885e6eb715b5d670dab6c4",
+                {
+                    center: [-7.650503875, 112.35689049999999],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 9,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_c5c1e1049f7a8cdd6847d6b1e86f5217 = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_c5c1e1049f7a8cdd6847d6b1e86f5217.addTo(map_5d3d6e9db5885e6eb715b5d670dab6c4);
+        
+    
+            var feature_group_82ce7a7aef4af5fc83b40c00697fd905 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var poly_line_3cbc7cc8e1aed0b3e3bf3188d211077b = L.polyline(
+                [[-7.8167, 112.0167], [-7.599122, 111.910515]],
+                {"bubblingMouseEvents": true, "color": "gray", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "gray", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.65, "smoothFactor": 1.0, "stroke": true, "weight": 3}
+            ).addTo(feature_group_82ce7a7aef4af5fc83b40c00697fd905);
+        
+    
+            poly_line_3cbc7cc8e1aed0b3e3bf3188d211077b.bindTooltip(
+                `<div>
+                     Kediri - Nganjuk: 31.23 km
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_a27afff33d7d956c8f1239525b59af69 = L.polyline(
+                [[-7.8167, 112.0167], [-7.546839, 112.226479]],
+                {"bubblingMouseEvents": true, "color": "gray", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "gray", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.65, "smoothFactor": 1.0, "stroke": true, "weight": 3}
+            ).addTo(feature_group_82ce7a7aef4af5fc83b40c00697fd905);
+        
+    
+            poly_line_a27afff33d7d956c8f1239525b59af69.bindTooltip(
+                `<div>
+                     Kediri - Jombang: 45.82 km
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_36e92e4bba3b52dbc66cf611574b9bb6 = L.polyline(
+                [[-7.599122, 111.910515], [-7.4664, 112.4338]],
+                {"bubblingMouseEvents": true, "color": "gray", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "gray", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.65, "smoothFactor": 1.0, "stroke": true, "weight": 3}
+            ).addTo(feature_group_82ce7a7aef4af5fc83b40c00697fd905);
+        
+    
+            poly_line_36e92e4bba3b52dbc66cf611574b9bb6.bindTooltip(
+                `<div>
+                     Nganjuk - Mojokerto: 72.50 km
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_8fd895b183514493dcf7c31efa5cf2dd = L.polyline(
+                [[-7.546839, 112.226479], [-7.4664, 112.4338]],
+                {"bubblingMouseEvents": true, "color": "gray", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "gray", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.65, "smoothFactor": 1.0, "stroke": true, "weight": 3}
+            ).addTo(feature_group_82ce7a7aef4af5fc83b40c00697fd905);
+        
+    
+            poly_line_8fd895b183514493dcf7c31efa5cf2dd.bindTooltip(
+                `<div>
+                     Jombang - Mojokerto: 27.60 km
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_62846b97f75096cda63eeb05da17bd1a = L.polyline(
+                [[-7.4664, 112.4338], [-7.4478, 112.7183]],
+                {"bubblingMouseEvents": true, "color": "gray", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "gray", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.65, "smoothFactor": 1.0, "stroke": true, "weight": 3}
+            ).addTo(feature_group_82ce7a7aef4af5fc83b40c00697fd905);
+        
+    
+            poly_line_62846b97f75096cda63eeb05da17bd1a.bindTooltip(
+                `<div>
+                     Mojokerto - Sidoarjo: 38.40 km
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_d7d49ae54127c009f31ea7bdcbc4e580 = L.polyline(
+                [[-7.4478, 112.7183], [-7.24917, 112.75083]],
+                {"bubblingMouseEvents": true, "color": "gray", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "gray", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.65, "smoothFactor": 1.0, "stroke": true, "weight": 3}
+            ).addTo(feature_group_82ce7a7aef4af5fc83b40c00697fd905);
+        
+    
+            poly_line_d7d49ae54127c009f31ea7bdcbc4e580.bindTooltip(
+                `<div>
+                     Sidoarjo - Surabaya: 23.50 km
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_35138bde812c25b62459abfce099e2cf = L.polyline(
+                [[-7.4664, 112.4338], [-7.24917, 112.75083]],
+                {"bubblingMouseEvents": true, "color": "gray", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "gray", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.65, "smoothFactor": 1.0, "stroke": true, "weight": 3}
+            ).addTo(feature_group_82ce7a7aef4af5fc83b40c00697fd905);
+        
+    
+            poly_line_35138bde812c25b62459abfce099e2cf.bindTooltip(
+                `<div>
+                     Mojokerto - Surabaya: 51.70 km
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_c446350f9a6d757af980fcd9b84407e2 = L.polyline(
+                [[-7.8167, 112.0167], [-7.9797, 112.6304]],
+                {"bubblingMouseEvents": true, "color": "gray", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "gray", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.65, "smoothFactor": 1.0, "stroke": true, "weight": 3}
+            ).addTo(feature_group_82ce7a7aef4af5fc83b40c00697fd905);
+        
+    
+            poly_line_c446350f9a6d757af980fcd9b84407e2.bindTooltip(
+                `<div>
+                     Kediri - Malang: 98.70 km
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_147fd14bfef2bf734afaf3d6b567c5f7 = L.polyline(
+                [[-7.9797, 112.6304], [-7.24917, 112.75083]],
+                {"bubblingMouseEvents": true, "color": "gray", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "gray", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.65, "smoothFactor": 1.0, "stroke": true, "weight": 3}
+            ).addTo(feature_group_82ce7a7aef4af5fc83b40c00697fd905);
+        
+    
+            poly_line_147fd14bfef2bf734afaf3d6b567c5f7.bindTooltip(
+                `<div>
+                     Malang - Surabaya: 96.90 km
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_49b6772dd48489f20d2dbc9881f5c419 = L.polyline(
+                [[-7.8167, 112.0167], [-8.0983, 112.1681]],
+                {"bubblingMouseEvents": true, "color": "gray", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "gray", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.65, "smoothFactor": 1.0, "stroke": true, "weight": 3}
+            ).addTo(feature_group_82ce7a7aef4af5fc83b40c00697fd905);
+        
+    
+            poly_line_49b6772dd48489f20d2dbc9881f5c419.bindTooltip(
+                `<div>
+                     Kediri - Blitar: 44.21 km
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_48eddb9bec9fc4f25d08199fbb9d4162 = L.polyline(
+                [[-8.0983, 112.1681], [-7.9797, 112.6304]],
+                {"bubblingMouseEvents": true, "color": "gray", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "gray", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.65, "smoothFactor": 1.0, "stroke": true, "weight": 3}
+            ).addTo(feature_group_82ce7a7aef4af5fc83b40c00697fd905);
+        
+    
+            poly_line_48eddb9bec9fc4f25d08199fbb9d4162.bindTooltip(
+                `<div>
+                     Blitar - Malang: 78.11 km
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_82ce7a7aef4af5fc83b40c00697fd905.addTo(map_5d3d6e9db5885e6eb715b5d670dab6c4);
+        
+    
+            var marker_1d8598bce4931e618b825ba61974519d = L.marker(
+                [-7.8167, 112.0167],
+                {
+}
+            ).addTo(map_5d3d6e9db5885e6eb715b5d670dab6c4);
+        
+    
+            var icon_1bdf652e676a4df8a774cdc272c7df35 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "green",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_5c43ddd5f2e51e4ddcc8e032d9f24c21 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_52580db57708da54f8c4e0b4aff7c6d8 = $(`<div id="html_52580db57708da54f8c4e0b4aff7c6d8" style="width: 100.0%; height: 100.0%;">Kediri</div>`)[0];
+                popup_5c43ddd5f2e51e4ddcc8e032d9f24c21.setContent(html_52580db57708da54f8c4e0b4aff7c6d8);
+            
+        
+
+        marker_1d8598bce4931e618b825ba61974519d.bindPopup(popup_5c43ddd5f2e51e4ddcc8e032d9f24c21)
+        ;
+
+        
+    
+    
+            marker_1d8598bce4931e618b825ba61974519d.bindTooltip(
+                `<div>
+                     Kediri
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_1d8598bce4931e618b825ba61974519d.setIcon(icon_1bdf652e676a4df8a774cdc272c7df35);
+            
+    
+            var marker_57a00887cb89dc7204dfb1895c565af4 = L.marker(
+                [-7.599122, 111.910515],
+                {
+}
+            ).addTo(map_5d3d6e9db5885e6eb715b5d670dab6c4);
+        
+    
+            var icon_1b3f8adf1f5cd6068450da3e067b9659 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_bdc872876f931277296866c8852d4513 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_18f74dcdf1b70babf7e8d7e8e285cf36 = $(`<div id="html_18f74dcdf1b70babf7e8d7e8e285cf36" style="width: 100.0%; height: 100.0%;">Nganjuk</div>`)[0];
+                popup_bdc872876f931277296866c8852d4513.setContent(html_18f74dcdf1b70babf7e8d7e8e285cf36);
+            
+        
+
+        marker_57a00887cb89dc7204dfb1895c565af4.bindPopup(popup_bdc872876f931277296866c8852d4513)
+        ;
+
+        
+    
+    
+            marker_57a00887cb89dc7204dfb1895c565af4.bindTooltip(
+                `<div>
+                     Nganjuk
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_57a00887cb89dc7204dfb1895c565af4.setIcon(icon_1b3f8adf1f5cd6068450da3e067b9659);
+            
+    
+            var marker_0331cf357f64d2fa7f059fe8c66dc96c = L.marker(
+                [-7.546839, 112.226479],
+                {
+}
+            ).addTo(map_5d3d6e9db5885e6eb715b5d670dab6c4);
+        
+    
+            var icon_3c241d3ba0aaf8397915174efa121762 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_642da48eeab4b3258b630de9984de943 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_2c27c2abc01796c42542b188eca94b3a = $(`<div id="html_2c27c2abc01796c42542b188eca94b3a" style="width: 100.0%; height: 100.0%;">Jombang</div>`)[0];
+                popup_642da48eeab4b3258b630de9984de943.setContent(html_2c27c2abc01796c42542b188eca94b3a);
+            
+        
+
+        marker_0331cf357f64d2fa7f059fe8c66dc96c.bindPopup(popup_642da48eeab4b3258b630de9984de943)
+        ;
+
+        
+    
+    
+            marker_0331cf357f64d2fa7f059fe8c66dc96c.bindTooltip(
+                `<div>
+                     Jombang
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_0331cf357f64d2fa7f059fe8c66dc96c.setIcon(icon_3c241d3ba0aaf8397915174efa121762);
+            
+    
+            var marker_d1e75d09f1dbb00aab83e7db33521b0a = L.marker(
+                [-7.4664, 112.4338],
+                {
+}
+            ).addTo(map_5d3d6e9db5885e6eb715b5d670dab6c4);
+        
+    
+            var icon_a0677a3adf3eeaf1627a9df5ef81d12c = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_988bf2edd4140b941e23069bfbb2dfb9 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_34ffea80b0ea157d5a9dd513645a5e67 = $(`<div id="html_34ffea80b0ea157d5a9dd513645a5e67" style="width: 100.0%; height: 100.0%;">Mojokerto</div>`)[0];
+                popup_988bf2edd4140b941e23069bfbb2dfb9.setContent(html_34ffea80b0ea157d5a9dd513645a5e67);
+            
+        
+
+        marker_d1e75d09f1dbb00aab83e7db33521b0a.bindPopup(popup_988bf2edd4140b941e23069bfbb2dfb9)
+        ;
+
+        
+    
+    
+            marker_d1e75d09f1dbb00aab83e7db33521b0a.bindTooltip(
+                `<div>
+                     Mojokerto
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_d1e75d09f1dbb00aab83e7db33521b0a.setIcon(icon_a0677a3adf3eeaf1627a9df5ef81d12c);
+            
+    
+            var marker_2c8fa3dcb345b2ba7abb26fb87670e10 = L.marker(
+                [-7.4478, 112.7183],
+                {
+}
+            ).addTo(map_5d3d6e9db5885e6eb715b5d670dab6c4);
+        
+    
+            var icon_c2ebc1c5989e529c8ef6a8c00f5f83dd = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_2e37fbceb0158ad0980a11e01d15d30c = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_dd4af0de72aca2c22169eb1c8ada5ce3 = $(`<div id="html_dd4af0de72aca2c22169eb1c8ada5ce3" style="width: 100.0%; height: 100.0%;">Sidoarjo</div>`)[0];
+                popup_2e37fbceb0158ad0980a11e01d15d30c.setContent(html_dd4af0de72aca2c22169eb1c8ada5ce3);
+            
+        
+
+        marker_2c8fa3dcb345b2ba7abb26fb87670e10.bindPopup(popup_2e37fbceb0158ad0980a11e01d15d30c)
+        ;
+
+        
+    
+    
+            marker_2c8fa3dcb345b2ba7abb26fb87670e10.bindTooltip(
+                `<div>
+                     Sidoarjo
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_2c8fa3dcb345b2ba7abb26fb87670e10.setIcon(icon_c2ebc1c5989e529c8ef6a8c00f5f83dd);
+            
+    
+            var marker_a7086923877a23b8b67d119a45bf3d64 = L.marker(
+                [-7.24917, 112.75083],
+                {
+}
+            ).addTo(map_5d3d6e9db5885e6eb715b5d670dab6c4);
+        
+    
+            var icon_0816463e2572a6bd9a14f1e07186c6dd = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_f6ef33dc95ccdcd61e788c8b61fdb838 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_7056298a7a8f9740430a85abda548b44 = $(`<div id="html_7056298a7a8f9740430a85abda548b44" style="width: 100.0%; height: 100.0%;">Surabaya</div>`)[0];
+                popup_f6ef33dc95ccdcd61e788c8b61fdb838.setContent(html_7056298a7a8f9740430a85abda548b44);
+            
+        
+
+        marker_a7086923877a23b8b67d119a45bf3d64.bindPopup(popup_f6ef33dc95ccdcd61e788c8b61fdb838)
+        ;
+
+        
+    
+    
+            marker_a7086923877a23b8b67d119a45bf3d64.bindTooltip(
+                `<div>
+                     Surabaya
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_a7086923877a23b8b67d119a45bf3d64.setIcon(icon_0816463e2572a6bd9a14f1e07186c6dd);
+            
+    
+            var marker_03c99a5556d9586d53b7f743693f91e3 = L.marker(
+                [-7.9797, 112.6304],
+                {
+}
+            ).addTo(map_5d3d6e9db5885e6eb715b5d670dab6c4);
+        
+    
+            var icon_660442537a71858ea91d472863c5d33a = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_75ffc8069f6658ef31de649791040b31 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_c952ef1c865da18df847583b93184906 = $(`<div id="html_c952ef1c865da18df847583b93184906" style="width: 100.0%; height: 100.0%;">Malang</div>`)[0];
+                popup_75ffc8069f6658ef31de649791040b31.setContent(html_c952ef1c865da18df847583b93184906);
+            
+        
+
+        marker_03c99a5556d9586d53b7f743693f91e3.bindPopup(popup_75ffc8069f6658ef31de649791040b31)
+        ;
+
+        
+    
+    
+            marker_03c99a5556d9586d53b7f743693f91e3.bindTooltip(
+                `<div>
+                     Malang
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_03c99a5556d9586d53b7f743693f91e3.setIcon(icon_660442537a71858ea91d472863c5d33a);
+            
+    
+            var marker_297c48317e11fd1b86bb252107de0053 = L.marker(
+                [-8.0983, 112.1681],
+                {
+}
+            ).addTo(map_5d3d6e9db5885e6eb715b5d670dab6c4);
+        
+    
+            var icon_f6404ca4f3ce39a091f4418e023b99d9 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_52fbc21e03577cda4c47c7d1d0603410 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_d6bd27aff7d99d2194b84199ba699e89 = $(`<div id="html_d6bd27aff7d99d2194b84199ba699e89" style="width: 100.0%; height: 100.0%;">Blitar</div>`)[0];
+                popup_52fbc21e03577cda4c47c7d1d0603410.setContent(html_d6bd27aff7d99d2194b84199ba699e89);
+            
+        
+
+        marker_297c48317e11fd1b86bb252107de0053.bindPopup(popup_52fbc21e03577cda4c47c7d1d0603410)
+        ;
+
+        
+    
+    
+            marker_297c48317e11fd1b86bb252107de0053.bindTooltip(
+                `<div>
+                     Blitar
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_297c48317e11fd1b86bb252107de0053.setIcon(icon_f6404ca4f3ce39a091f4418e023b99d9);
+            
+    
+            var feature_group_b4a4d9ebab1fb94cbe7dbd9d62734c4a = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var poly_line_9a0226a8d9022b6e9599162a77a79d72 = L.polyline(
+                [[-7.8167, 112.0167], [-7.9797, 112.6304]],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 7}
+            ).addTo(feature_group_b4a4d9ebab1fb94cbe7dbd9d62734c4a);
+        
+    
+            poly_line_9a0226a8d9022b6e9599162a77a79d72.bindTooltip(
+                `<div>
+                     Path BFS: Kediri -> Malang (98.70 km)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_6b004531e7e9516d026cccf3c376ee74 = L.polyline(
+                [[-7.9797, 112.6304], [-7.24917, 112.75083]],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 7}
+            ).addTo(feature_group_b4a4d9ebab1fb94cbe7dbd9d62734c4a);
+        
+    
+            poly_line_6b004531e7e9516d026cccf3c376ee74.bindTooltip(
+                `<div>
+                     Path BFS: Malang -> Surabaya (96.90 km)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_b4a4d9ebab1fb94cbe7dbd9d62734c4a.addTo(map_5d3d6e9db5885e6eb715b5d670dab6c4);
+        
+    
+            var feature_group_c3a830a6d87e8c6c59b640f3e89a5910 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var poly_line_bfaeaf97c964583077f9837e033a0229 = L.polyline(
+                [[-7.8167, 112.0167], [-7.599122, 111.910515]],
+                {"bubblingMouseEvents": true, "color": "purple", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "purple", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 7}
+            ).addTo(feature_group_c3a830a6d87e8c6c59b640f3e89a5910);
+        
+    
+            poly_line_bfaeaf97c964583077f9837e033a0229.bindTooltip(
+                `<div>
+                     Path DFS: Kediri -> Nganjuk (31.23 km)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_bfe509727f59f20b6daf3670eb6d86b1 = L.polyline(
+                [[-7.599122, 111.910515], [-7.4664, 112.4338]],
+                {"bubblingMouseEvents": true, "color": "purple", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "purple", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 7}
+            ).addTo(feature_group_c3a830a6d87e8c6c59b640f3e89a5910);
+        
+    
+            poly_line_bfe509727f59f20b6daf3670eb6d86b1.bindTooltip(
+                `<div>
+                     Path DFS: Nganjuk -> Mojokerto (72.50 km)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_5b58aa1512b7601224bff0de52ad6ce8 = L.polyline(
+                [[-7.4664, 112.4338], [-7.4478, 112.7183]],
+                {"bubblingMouseEvents": true, "color": "purple", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "purple", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 7}
+            ).addTo(feature_group_c3a830a6d87e8c6c59b640f3e89a5910);
+        
+    
+            poly_line_5b58aa1512b7601224bff0de52ad6ce8.bindTooltip(
+                `<div>
+                     Path DFS: Mojokerto -> Sidoarjo (38.40 km)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_3062fd86768d73d8b5f6168c0557b1e2 = L.polyline(
+                [[-7.4478, 112.7183], [-7.24917, 112.75083]],
+                {"bubblingMouseEvents": true, "color": "purple", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "purple", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 7}
+            ).addTo(feature_group_c3a830a6d87e8c6c59b640f3e89a5910);
+        
+    
+            poly_line_3062fd86768d73d8b5f6168c0557b1e2.bindTooltip(
+                `<div>
+                     Path DFS: Sidoarjo -> Surabaya (23.50 km)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_c3a830a6d87e8c6c59b640f3e89a5910.addTo(map_5d3d6e9db5885e6eb715b5d670dab6c4);
+        
+    
+            var feature_group_33ca87a8599f440bfa2bdbdb1af66a96 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var poly_line_280724e7721e5c35b4f4ad371ad3df76 = L.polyline(
+                [[-7.8167, 112.0167], [-7.9797, 112.6304]],
+                {"bubblingMouseEvents": true, "color": "red", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "red", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 7}
+            ).addTo(feature_group_33ca87a8599f440bfa2bdbdb1af66a96);
+        
+    
+            poly_line_280724e7721e5c35b4f4ad371ad3df76.bindTooltip(
+                `<div>
+                     Path IDS: Kediri -> Malang (98.70 km)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_4dcb1f565b13e3b5e2ca5bb75f21cff4 = L.polyline(
+                [[-7.9797, 112.6304], [-7.24917, 112.75083]],
+                {"bubblingMouseEvents": true, "color": "red", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "red", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 7}
+            ).addTo(feature_group_33ca87a8599f440bfa2bdbdb1af66a96);
+        
+    
+            poly_line_4dcb1f565b13e3b5e2ca5bb75f21cff4.bindTooltip(
+                `<div>
+                     Path IDS: Malang -> Surabaya (96.90 km)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_33ca87a8599f440bfa2bdbdb1af66a96.addTo(map_5d3d6e9db5885e6eb715b5d670dab6c4);
+        
+    
+            var layer_control_a5f2f6f65d389d9b3c7c8a83d98ca8e5_layers = {
+                base_layers : {
+                    "openstreetmap" : tile_layer_c5c1e1049f7a8cdd6847d6b1e86f5217,
+                },
+                overlays :  {
+                    "Semua Edge" : feature_group_82ce7a7aef4af5fc83b40c00697fd905,
+                    "Path BFS" : feature_group_b4a4d9ebab1fb94cbe7dbd9d62734c4a,
+                    "Path DFS" : feature_group_c3a830a6d87e8c6c59b640f3e89a5910,
+                    "Path IDS" : feature_group_33ca87a8599f440bfa2bdbdb1af66a96,
+                },
+            };
+            let layer_control_a5f2f6f65d389d9b3c7c8a83d98ca8e5 = L.control.layers(
+                layer_control_a5f2f6f65d389d9b3c7c8a83d98ca8e5_layers.base_layers,
+                layer_control_a5f2f6f65d389d9b3c7c8a83d98ca8e5_layers.overlays,
+                {
+  "position": "topright",
+  "collapsed": false,
+  "autoZIndex": true,
+}
+            ).addTo(map_5d3d6e9db5885e6eb715b5d670dab6c4);
+
+        
+</script>
+</html>

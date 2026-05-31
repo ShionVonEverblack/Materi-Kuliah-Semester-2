@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Priority Queue & Heap — Interactive Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07080d;
+  --s1: #0d1017;
+  --s2: #121620;
+  --s3: #181e2a;
+  --border: #1f2a3c;
+  --text: #e8eef8;
+  --muted: #5a6e8a;
+  --dim: #2a3a52;
+  --em: #e05252;   /* emergency red */
+  --em2: rgba(224,82,82,0.1);
+  --teal: #38c9b0;
+  --teal2: rgba(56,201,176,0.08);
+  --blue: #4d9de0;
+  --blue2: rgba(77,157,224,0.09);
+  --gold: #f0a832;
+  --gold2: rgba(240,168,50,0.1);
+  --violet: #9b72cf;
+  --violet2: rgba(155,114,207,0.1);
+  --green: #4caf7d;
+  --green2: rgba(76,175,125,0.1);
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ── BACKGROUND ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 40% at 10% 0%, rgba(224,82,82,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 90% 100%, rgba(56,201,176,0.04) 0%, transparent 60%);
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  position: fixed; left:0; top:0; bottom:0; width: 260px;
+  background: rgba(13,16,23,0.97);
+  border-right: 1px solid var(--border);
+  backdrop-filter: blur(20px);
+  z-index: 100; display: flex; flex-direction: column;
+  overflow-y: auto;
+}
+.sb-logo {
+  padding: 26px 22px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.sb-eyebrow {
+  font-family: 'Fira Code', monospace;
+  font-size: 9px; color: var(--em); letter-spacing: 3px;
+  text-transform: uppercase; margin-bottom: 7px;
+}
+.sb-title {
+  font-family: 'Clash Display', sans-serif;
+  font-size: 19px; font-weight: 700;
+  background: linear-gradient(135deg, var(--em), var(--gold));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  line-height: 1.2;
+}
+.sb-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.sb-group { padding: 12px 10px 0; }
+.sb-label {
+  font-size: 9px; font-weight: 700; letter-spacing: 2.5px;
+  text-transform: uppercase; color: var(--dim);
+  padding: 0 10px; margin-bottom: 4px;
+}
+.sb-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 12px; border-radius: 9px;
+  cursor: pointer; color: var(--muted);
+  font-size: 13px; font-weight: 500;
+  transition: all .18s; margin-bottom: 1px;
+}
+.sb-item:hover { background: var(--s2); color: var(--text); }
+.sb-item.active { background: var(--em2); color: var(--em); border: 1px solid rgba(224,82,82,0.18); }
+.sb-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  flex-shrink: 0; background: var(--dim); transition: all .2s;
+}
+.sb-item.active .sb-dot { background: var(--em); box-shadow: 0 0 8px var(--em); }
+.sb-foot {
+  margin-top: auto; padding: 14px 20px;
+  border-top: 1px solid var(--border);
+}
+.prog-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+.prog-track { height: 3px; background: var(--s3); border-radius: 99px; overflow: hidden; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, var(--em), var(--gold)); border-radius: 99px; transition: width .5s; }
+
+/* ── MAIN ── */
+.main { margin-left: 260px; min-height: 100vh; position: relative; z-index: 1; }
+
+/* HERO */
+.hero {
+  padding: 72px 60px 56px;
+  background: var(--s1);
+  border-bottom: 1px solid var(--border);
+  position: relative; overflow: hidden;
+}
+.hero::after {
+  content: 'PQ';
+  position: absolute; right: -16px; bottom: -24px;
+  font-family: 'Clash Display', sans-serif; font-size: 220px; font-weight: 700;
+  color: rgba(224,82,82,0.04); line-height: 1; pointer-events: none;
+}
+.hero-tag {
+  font-family: 'Fira Code', monospace;
+  font-size: 10px; color: var(--em); letter-spacing: 3px;
+  text-transform: uppercase; margin-bottom: 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+.hero-tag::after { content: ''; flex:1; height:1px; background: linear-gradient(90deg, var(--em), transparent); }
+.hero h1 {
+  font-family: 'Clash Display', sans-serif;
+  font-size: 56px; font-weight: 700; line-height: 1.0; margin-bottom: 16px;
+  background: linear-gradient(135deg, #fff 0%, var(--em) 40%, var(--gold) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero p { font-size: 16px; color: var(--muted); max-width: 520px; line-height: 1.85; }
+.hero-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 26px; }
+.chip {
+  padding: 4px 13px; border-radius: 99px;
+  font-size: 11px; font-weight: 600;
+  font-family: 'Fira Code', monospace;
+  border: 1px solid var(--border); color: var(--muted);
+}
+.chip.r { border-color: rgba(224,82,82,0.35); color: var(--em); }
+
+/* ── SECTIONS ── */
+.sec { padding: 52px 60px; display: none; border-bottom: 1px solid var(--border); }
+.sec.active { display: block; }
+.s-tag { font-family:'Fira Code',monospace; font-size:9.5px; letter-spacing:3px; text-transform:uppercase; color:var(--em); margin-bottom:7px; }
+.s-title { font-family:'Clash Display',sans-serif; font-size:38px; font-weight:700; margin-bottom:10px; background:linear-gradient(135deg,#fff,var(--em)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.s-desc { color:var(--muted); font-size:14px; max-width:640px; margin-bottom:34px; line-height:1.85; }
+
+/* GRID */
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+.g3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:16px; }
+.ga { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; margin-bottom:16px; }
+
+/* CARD */
+.card {
+  background:var(--s1); border:1px solid var(--border); border-radius:14px;
+  padding:20px; border-left:3px solid var(--cc,var(--em));
+  transition:transform .2s,box-shadow .2s;
+}
+.card:hover { transform:translateY(-3px); box-shadow:0 12px 40px rgba(0,0,0,0.4); }
+.card-icon { font-size:24px; margin-bottom:9px; }
+.card-title { font-weight:700; font-size:15px; margin-bottom:6px; }
+.card-body { font-size:13px; color:var(--muted); line-height:1.75; }
+
+/* CB */
+.cb { background:var(--s1); border:1px solid var(--border); border-radius:14px; padding:24px; margin-bottom:16px; }
+.cb.shade { background:var(--s2); }
+.cb h3 { font-size:15px; font-weight:700; margin-bottom:11px; display:flex; align-items:center; gap:8px; }
+.cb p { font-size:13.5px; color:var(--muted); line-height:1.8; margin-bottom:10px; }
+.cb p:last-child { margin-bottom:0; }
+.cb ul { list-style:none; }
+.cb ul li { font-size:13.5px; color:var(--muted); padding:5px 0; border-bottom:1px solid var(--border); display:flex; align-items:flex-start; gap:8px; }
+.cb ul li::before { content:'›'; color:var(--em); font-weight:700; flex-shrink:0; }
+.cb ul li:last-child { border:none; }
+
+/* NOTE */
+.note { border-left:2px solid var(--nc,var(--em)); background:var(--nb,var(--em2)); border-radius:0 10px 10px 0; padding:12px 16px; margin:12px 0; font-size:13.5px; color:var(--muted); line-height:1.75; }
+.note.teal { --nc:var(--teal); --nb:var(--teal2); }
+.note.blue { --nc:var(--blue); --nb:var(--blue2); }
+.note.gold { --nc:var(--gold); --nb:var(--gold2); }
+.note.violet { --nc:var(--violet); --nb:var(--violet2); }
+.note.green { --nc:var(--green); --nb:var(--green2); }
+
+/* TABS */
+.tabbar { display:flex; gap:3px; background:var(--s2); padding:4px; border-radius:11px; width:fit-content; margin-bottom:22px; border:1px solid var(--border); }
+.tbtn { padding:8px 18px; border-radius:8px; border:none; background:transparent; color:var(--muted); font-size:13px; font-weight:600; cursor:pointer; font-family:'Cabinet Grotesk',sans-serif; transition:all .18s; }
+.tbtn.active { background:var(--s3); color:var(--em); box-shadow:0 2px 10px rgba(0,0,0,0.4); }
+.tpane { display:none; }
+.tpane.active { display:block; }
+
+/* CODE */
+.cbox { background:#050810; border-radius:12px; overflow:hidden; margin:12px 0; border:1px solid var(--border); }
+.chead { display:flex; justify-content:space-between; align-items:center; padding:9px 16px; background:rgba(255,255,255,0.02); border-bottom:1px solid var(--border); }
+.clang { font-family:'Fira Code',monospace; font-size:10px; color:var(--muted); }
+.cbtn { font-size:10px; padding:3px 10px; border-radius:5px; background:rgba(224,82,82,0.1); color:var(--em); border:1px solid rgba(224,82,82,0.2); cursor:pointer; font-family:'Fira Code',monospace; }
+.cbtn:hover { background:rgba(224,82,82,0.2); }
+pre { padding:18px 20px; overflow-x:auto; font-family:'Fira Code',monospace; font-size:12.5px; line-height:1.85; color:#8ba5c8; }
+.kw{color:#f472b6} .fn{color:#60a5fa} .str{color:#4ade80}
+.cm{color:#2a3f5c;font-style:italic} .num{color:#fb923c} .cls{color:#c4b5fd}
+.dec{color:#f0a832}
+
+/* TABLE */
+.tw { overflow-x:auto; margin:12px 0; border-radius:12px; border:1px solid var(--border); }
+table { width:100%; border-collapse:collapse; }
+th { background:var(--s3); color:var(--em); padding:10px 14px; font-size:11px; font-weight:700; letter-spacing:.5px; text-align:left; font-family:'Fira Code',monospace; }
+td { padding:9px 14px; font-size:13px; color:var(--muted); border-bottom:1px solid var(--border); }
+tr:last-child td { border:none; }
+tr:hover td { background:var(--s2); }
+.tg { color:var(--green); font-weight:700; }
+.tr { color:var(--em); }
+.ty { color:var(--gold); }
+
+/* STEP */
+.step { display:flex; gap:14px; margin-bottom:12px; background:var(--s1); border:1px solid var(--border); border-radius:12px; padding:16px 18px; }
+.sn { width:28px; height:28px; border-radius:7px; background:var(--em); color:#fff; display:flex; align-items:center; justify-content:center; font-family:'Fira Code',monospace; font-weight:700; font-size:12px; flex-shrink:0; }
+.sb2 { flex:1; }
+.st { font-weight:700; font-size:14px; margin-bottom:3px; }
+.sd { font-size:13px; color:var(--muted); line-height:1.7; }
+
+/* HL */
+.hl { display:inline; background:var(--em2); color:var(--em); border-radius:4px; padding:1px 5px; font-family:'Fira Code',monospace; font-size:91%; }
+.hl.t { background:var(--teal2); color:var(--teal); }
+.hl.g { background:var(--green2); color:var(--green); }
+.hl.b { background:var(--blue2); color:var(--blue); }
+.hl.v { background:var(--violet2); color:var(--violet); }
+.hl.y { background:var(--gold2); color:var(--gold); }
+
+/* ══════════════════════════════════
+   HEAP VISUALIZER
+══════════════════════════════════ */
+.viz-wrap {
+  background:var(--s2); border:1px solid var(--border);
+  border-radius:16px; padding:28px; margin-bottom:18px;
+}
+.viz-title {
+  font-family:'Fira Code',monospace; font-size:10px; color:var(--em);
+  letter-spacing:2px; text-transform:uppercase; margin-bottom:18px;
+}
+
+/* Tree canvas */
+#heapCanvas {
+  width:100%; height:280px;
+  background:var(--bg); border-radius:12px; border:1px solid var(--border);
+  display:block; cursor:pointer;
+}
+
+/* Array strip */
+.arr-strip {
+  display:flex; gap:0; margin-top:14px; overflow-x:auto;
+  background:var(--bg); border-radius:8px; border:1px solid var(--border);
+  padding:4px;
+}
+.arr-cell {
+  min-width:48px; text-align:center; padding:8px 6px;
+  border-right:1px solid var(--border); transition:background .3s;
+}
+.arr-cell:last-child { border-right:none; }
+.arr-cell .idx { font-family:'Fira Code',monospace; font-size:9px; color:var(--muted); display:block; }
+.arr-cell .val { font-family:'Fira Code',monospace; font-size:16px; font-weight:700; color:var(--em); display:block; }
+.arr-cell.highlight { background:rgba(224,82,82,0.18); }
+.arr-cell.swap-a { background:rgba(240,168,50,0.2); }
+.arr-cell.swap-b { background:rgba(56,201,176,0.2); }
+
+/* Controls */
+.ctrl-row {
+  display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:14px;
+}
+.ctrl-input {
+  padding:8px 12px; background:var(--s3); border:1.5px solid var(--border);
+  border-radius:8px; color:var(--text); font-family:'Fira Code',monospace;
+  font-size:13px; width:90px; outline:none; transition:border .2s;
+}
+.ctrl-input:focus { border-color:var(--em); }
+.btn {
+  padding:8px 18px; border-radius:8px; border:none;
+  cursor:pointer; font-size:13px; font-weight:700;
+  font-family:'Cabinet Grotesk',sans-serif; transition:all .18s;
+}
+.btn-red { background:var(--em); color:#fff; }
+.btn-red:hover { background:#f06060; box-shadow:0 0 20px rgba(224,82,82,0.4); }
+.btn-teal { background:var(--teal); color:#000; }
+.btn-teal:hover { background:#4fd9c0; }
+.btn-ghost { background:var(--s3); color:var(--muted); border:1px solid var(--border); }
+.btn-ghost:hover { color:var(--text); border-color:var(--em); }
+.btn-gold { background:var(--gold); color:#000; }
+.btn-gold:hover { background:#f0b84a; }
+.btn-violet { background:var(--violet); color:#fff; }
+
+/* Log */
+.viz-log {
+  background:var(--bg); border:1px solid var(--border); border-radius:8px;
+  padding:12px 14px; font-family:'Fira Code',monospace; font-size:12px;
+  color:var(--teal); min-height:34px; margin-top:10px; line-height:1.7;
+  max-height:80px; overflow-y:auto;
+}
+
+/* ── CPU Scheduler ── */
+.sched-wrap {
+  background:var(--s2); border:1px solid var(--border);
+  border-radius:16px; padding:28px; margin-bottom:18px;
+}
+.job-form {
+  display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end; margin-bottom:14px;
+}
+.job-ig { display:flex; flex-direction:column; gap:4px; }
+.job-ig label { font-size:10px; font-weight:700; color:var(--muted); letter-spacing:.5px; text-transform:uppercase; }
+.job-ig input {
+  padding:8px 12px; background:var(--s3); border:1.5px solid var(--border);
+  border-radius:8px; color:var(--text); font-family:'Fira Code',monospace;
+  font-size:13px; width:110px; outline:none;
+}
+.job-ig input:focus { border-color:var(--em); }
+.sched-queue {
+  background:var(--bg); border:1px solid var(--border); border-radius:10px;
+  padding:14px; margin-bottom:12px; min-height:50px;
+}
+.sched-queue h4 { font-size:10px; color:var(--muted); letter-spacing:2px; text-transform:uppercase; margin-bottom:10px; font-family:'Fira Code',monospace; }
+.job-chip {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:5px 11px; border-radius:8px; margin:3px;
+  font-size:12px; font-weight:700;
+  border:1px solid var(--border); background:var(--s3);
+  font-family:'Fira Code',monospace;
+}
+.sched-log {
+  background:var(--bg); border:1px solid var(--border); border-radius:8px;
+  padding:12px 14px; font-family:'Fira Code',monospace; font-size:12px;
+  color:var(--gold); line-height:1.85; max-height:160px; overflow-y:auto;
+  min-height:40px;
+}
+.sched-cpu {
+  background:linear-gradient(135deg,var(--em2),rgba(240,168,50,0.08));
+  border:1px solid rgba(224,82,82,0.25); border-radius:12px;
+  padding:16px 20px; margin-bottom:12px; display:flex; align-items:center; gap:16px;
+}
+.cpu-icon { font-size:32px; }
+.cpu-info h4 { font-family:'Clash Display',sans-serif; font-size:18px; font-weight:700; }
+.cpu-info p { font-size:12px; color:var(--muted); font-family:'Fira Code',monospace; }
+
+/* ── QUIZ ── */
+.qcard { background:var(--s1); border:1px solid var(--border); border-radius:14px; padding:24px; margin-bottom:16px; }
+.qnum { font-family:'Fira Code',monospace; font-size:9px; color:var(--em); letter-spacing:2px; margin-bottom:7px; }
+.qtxt { font-weight:700; font-size:15px; color:var(--text); margin-bottom:16px; line-height:1.5; }
+.qopts { display:flex; flex-direction:column; gap:7px; }
+.qopt { padding:11px 15px; border-radius:9px; border:1.5px solid var(--border); cursor:pointer; background:var(--s2); font-size:13.5px; transition:all .18s; display:flex; align-items:flex-start; gap:10px; color:var(--muted); }
+.qopt:hover { border-color:var(--em); color:var(--em); }
+.qopt.correct { background:var(--green2); border-color:var(--green); color:var(--green); }
+.qopt.wrong { background:var(--em2); border-color:var(--em); color:var(--em); }
+.qltr { width:24px; height:24px; border-radius:6px; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-family:'Fira Code',monospace; font-size:11px; font-weight:700; flex-shrink:0; color:var(--dim); }
+.qfb { margin-top:12px; padding:12px 15px; border-radius:9px; font-size:13px; line-height:1.7; display:none; }
+.qfb.show { display:block; }
+.qfb.ok { background:var(--green2); border:1px solid var(--green); color:var(--green); }
+.qfb.bad { background:var(--em2); border:1px solid var(--em); color:var(--em); }
+.scorebox { background:linear-gradient(135deg,var(--s2),var(--s3)); border:1px solid var(--border); border-radius:16px; padding:40px; text-align:center; margin-top:20px; display:none; }
+.scorebox.show { display:block; }
+.scorebig { font-family:'Clash Display',sans-serif; font-size:72px; font-weight:700; background:linear-gradient(135deg,var(--em),var(--gold)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; line-height:1; }
+
+/* CHEAT */
+.cheat-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; }
+.cc { background:var(--s1); border:1px solid var(--border); border-radius:12px; padding:16px; }
+.cc h4 { font-size:9.5px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--em); margin-bottom:9px; font-family:'Fira Code',monospace; }
+.ci { font-family:'Fira Code',monospace; font-size:11.5px; color:var(--muted); padding:4px 0; border-bottom:1px solid var(--border); }
+.ci:last-child { border:none; }
+.ci .v { color:var(--teal); }
+
+/* ANIM */
+@keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+.fade-up { animation: fadeUp .38s ease both; }
+
+@media(max-width:860px){
+  .sidebar{width:210px;} .main{margin-left:210px;}
+  .sec,.hero{padding:32px 24px;} .g2{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-eyebrow">// DS-2026</div>
+    <div class="sb-title">Priority Queue<br>& Heap</div>
+    <div class="sb-sub">Struktur Data · Interaktif</div>
+  </div>
+  <div class="sb-group">
+    <div class="sb-label">Navigasi</div>
+    <div class="sb-item active" onclick="show('home')"><span class="sb-dot"></span>Beranda</div>
+  </div>
+  <div class="sb-group">
+    <div class="sb-label">Materi</div>
+    <div class="sb-item" onclick="show('why')"><span class="sb-dot"></span>Mengapa Priority Queue?</div>
+    <div class="sb-item" onclick="show('adt')"><span class="sb-dot"></span>Priority Queue ADT</div>
+    <div class="sb-item" onclick="show('heap')"><span class="sb-dot"></span>Heap — Konsep</div>
+    <div class="sb-item" onclick="show('heapops')"><span class="sb-dot"></span>Heap Insert & Remove</div>
+    <div class="sb-item" onclick="show('array')"><span class="sb-dot"></span>Array Representation</div>
+    <div class="sb-item" onclick="show('code')"><span class="sb-dot"></span>Kode Python Lengkap</div>
+    <div class="sb-item" onclick="show('complexity')"><span class="sb-dot"></span>Analisis Kompleksitas</div>
+  </div>
+  <div class="sb-group">
+    <div class="sb-label">Interaktif</div>
+    <div class="sb-item" onclick="show('viz')"><span class="sb-dot"></span>🎮 Heap Visualizer</div>
+    <div class="sb-item" onclick="show('sched')"><span class="sb-dot"></span>🖥️ CPU Scheduler Sim</div>
+    <div class="sb-item" onclick="show('quiz')"><span class="sb-dot"></span>🎯 Quiz</div>
+    <div class="sb-item" onclick="show('cheat')"><span class="sb-dot"></span>📋 Cheat Sheet</div>
+  </div>
+  <div class="sb-foot">
+    <div class="prog-row"><span>Progress</span><span id="ppct">0%</span></div>
+    <div class="prog-track"><div class="prog-fill" id="pfill" style="width:0%"></div></div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+
+<!-- HOME -->
+<div class="sec active" id="sec-home">
+  <div class="hero">
+    <div class="hero-tag">STRUKTUR DATA · DS-2026</div>
+    <h1>Priority Queue<br>& Binary Heap</h1>
+    <p>Panduan interaktif lengkap — dari konsep ADT, heap properties, operasi insert/remove, implementasi Python, hingga simulasi CPU scheduling nyata.</p>
+    <div class="hero-chips">
+      <span class="chip r">Min-Heap</span>
+      <span class="chip r">O(log n)</span>
+      <span class="chip">Up-heap bubbling</span>
+      <span class="chip">Down-heap bubbling</span>
+      <span class="chip">Array-based</span>
+    </div>
+  </div>
+  <div style="padding:48px 60px;">
+    <div class="ga">
+      <div class="card" style="--cc:var(--em)" onclick="show('why')"><div class="card-icon">🏥</div><div class="card-title">Mengapa Priority Queue?</div><div class="card-body">FIFO tidak selalu cukup — triage rumah sakit, antrian pesawat, CPU scheduling membutuhkan prioritas.</div></div>
+      <div class="card" style="--cc:var(--teal)" onclick="show('adt')"><div class="card-icon">📋</div><div class="card-title">Priority Queue ADT</div><div class="card-body">Operasi add, min, remove_min, is_empty dan perbandingan implementasi Unsorted/Sorted List vs Heap.</div></div>
+      <div class="card" style="--cc:var(--gold)" onclick="show('heap')"><div class="card-icon">🌳</div><div class="card-title">Heap — Konsep</div><div class="card-body">Heap-Order Property + Complete Binary Tree Property. Tinggi heap = O(log n).</div></div>
+      <div class="card" style="--cc:var(--violet)" onclick="show('heapops')"><div class="card-icon">⬆️</div><div class="card-title">Insert & Remove</div><div class="card-body">Up-heap bubbling saat insert, down-heap bubbling saat remove_min. Step-by-step dengan animasi.</div></div>
+      <div class="card" style="--cc:var(--blue)" onclick="show('code')"><div class="card-icon">🐍</div><div class="card-title">Python Implementation</div><div class="card-body">Kode lengkap HeapPriorityQueue dari buku — PriorityQueueBase, upheap, downheap, add, remove_min.</div></div>
+      <div class="card" style="--cc:var(--green)" onclick="show('viz')"><div class="card-icon">🎮</div><div class="card-title">Heap Visualizer</div><div class="card-body">Tambah/hapus node interaktif, lihat animasi swap di tree dan array sekaligus!</div></div>
+    </div>
+    <div class="note teal">💡 <strong>Big Picture:</strong> Priority Queue adalah ADT. Heap adalah <em>struktur data</em> yang mengimplementasikannya secara efisien. Seperti List adalah ADT, dan ArrayList/LinkedList adalah implementasinya.</div>
+  </div>
+</div>
+
+<!-- WHY -->
+<div class="sec" id="sec-why">
+  <div class="s-tag">// MOTIVASI</div>
+  <div class="s-title">When FIFO Is Not Enough</div>
+  <div class="s-desc">FIFO (First-In, First-Out) terasa "adil" tapi tidak realistis — dunia nyata penuh situasi di mana urutan harus ditentukan oleh prioritas, bukan waktu kedatangan.</div>
+  <div class="g2">
+    <div class="card" style="--cc:var(--em)">
+      <div class="card-icon">🏥</div>
+      <div class="card-title">Hospital ER — Triage System</div>
+      <div class="card-body">Pasien dirawat berdasarkan <strong>tingkat keparahan kondisi</strong>, bukan urutan kedatangan. Kasus kritis ditangani segera meskipun datang belakangan.<br><br><span class="hl">Priority: luka parah → priority 1, pilek → priority 10</span></div>
+    </div>
+    <div class="card" style="--cc:var(--blue)">
+      <div class="card-icon">✈️</div>
+      <div class="card-title">Airline Standby Queue</div>
+      <div class="card-body">Prioritas ditentukan oleh: waktu check-in, tarif tiket yang dibayar, dan status frequent-flyer.<br><br><span class="hl">Priority: Gold member + biz class > Economy newcomer</span></div>
+    </div>
+    <div class="card" style="--cc:var(--gold)">
+      <div class="card-icon">🖥️</div>
+      <div class="card-title">CPU Job Scheduling</div>
+      <div class="card-body">OS harus memilih proses mana yang mendapat giliran CPU. Proses dengan prioritas lebih tinggi dijalankan lebih dulu.<br><br><span class="hl">Priority: -20 = highest, 19 = lowest (Linux)</span></div>
+    </div>
+    <div class="card" style="--cc:var(--teal)">
+      <div class="card-icon">🚦</div>
+      <div class="card-title">Dijkstra's Algorithm</div>
+      <div class="card-body">Algoritma shortest-path menggunakan priority queue untuk selalu mengolah node dengan jarak terpendek lebih dulu.<br><br><span class="hl">Priority: jarak sementara dari source</span></div>
+    </div>
+  </div>
+  <div class="cb shade">
+    <h3>📌 Definisi Priority Queue</h3>
+    <p>Priority Queue adalah struktur data di mana setiap elemen memiliki <strong>key (prioritas)</strong> yang menentukan urutan pemrosesan. Elemen dengan key terkecil (min-heap) atau terbesar (max-heap) diproses pertama kali.</p>
+    <div class="note gold">⚠️ <strong>Key ≠ Value!</strong> Key adalah prioritas (angka untuk diurutkan), Value adalah data yang dibawa. Contoh: key = 1 (tingkat keparahan), value = "Pasien A — luka kepala".</div>
+  </div>
+</div>
+
+<!-- ADT -->
+<div class="sec" id="sec-adt">
+  <div class="s-tag">// ABSTRACT DATA TYPE</div>
+  <div class="s-title">Priority Queue ADT</div>
+  <div class="s-desc">Interface yang mendefinisikan operasi apa yang bisa dilakukan — bukan bagaimana implementasinya.</div>
+  <div class="tw"><table>
+    <tr><th>Operasi</th><th>Deskripsi</th><th>Kompleksitas</th></tr>
+    <tr><td><span class="hl">P.add(k, v)</span></td><td>Insert item dengan key k dan value v ke dalam P</td><td class="ty">O(log n)*</td></tr>
+    <tr><td><span class="hl">P.min()</span></td><td>Return tuple (k,v) dengan key terkecil tanpa menghapus; error jika kosong</td><td class="tg">O(1)*</td></tr>
+    <tr><td><span class="hl">P.remove_min()</span></td><td>Remove dan return tuple (k,v) dengan key terkecil; error jika kosong</td><td class="ty">O(log n)*</td></tr>
+    <tr><td><span class="hl">P.is_empty()</span></td><td>Return True jika P kosong</td><td class="tg">O(1)</td></tr>
+    <tr><td><span class="hl">len(P)</span></td><td>Return jumlah item dalam P</td><td class="tg">O(1)</td></tr>
+  </table></div>
+  <p style="font-size:11px;color:var(--dim);margin-top:-8px">* untuk implementasi Binary Heap</p>
+  <div class="cb shade" style="margin-top:20px">
+    <h3>⚖️ Trade-off: Unsorted List vs Sorted List vs Binary Heap</h3>
+    <div class="tw"><table>
+      <tr><th>Operasi</th><th style="color:var(--muted)">Unsorted List</th><th style="color:var(--muted)">Sorted List</th><th style="color:var(--em)">Binary Heap ✅</th></tr>
+      <tr><td>len</td><td class="tg">O(1)</td><td class="tg">O(1)</td><td class="tg">O(1)</td></tr>
+      <tr><td>is_empty</td><td class="tg">O(1)</td><td class="tg">O(1)</td><td class="tg">O(1)</td></tr>
+      <tr><td>add</td><td class="tg">O(1)</td><td class="tr">O(n)</td><td class="ty">O(log n)</td></tr>
+      <tr><td>min</td><td class="tr">O(n)</td><td class="tg">O(1)</td><td class="tg">O(1)</td></tr>
+      <tr><td>remove_min</td><td class="tr">O(n)</td><td class="tg">O(1)</td><td class="ty">O(log n)</td></tr>
+    </table></div>
+    <div class="note">💡 <strong>Insight:</strong> Sorted List cepat remove tapi lambat insert. Unsorted List cepat insert tapi lambat cari min. Binary Heap memberikan trade-off terbaik — O(log n) untuk keduanya!</div>
+  </div>
+</div>
+
+<!-- HEAP -->
+<div class="sec" id="sec-heap">
+  <div class="s-tag">// KONSEP</div>
+  <div class="s-title">Heap — Binary Tree Magic</div>
+  <div class="s-desc">Heap adalah binary tree dengan dua properti khusus yang membuatnya sangat efisien sebagai implementasi Priority Queue.</div>
+  <div class="g2">
+    <div class="cb shade">
+      <h3>⚡ Property 1: Heap-Order Property</h3>
+      <p>Untuk setiap posisi <span class="hl">p</span> selain root, key yang tersimpan di <span class="hl">p</span> <strong>lebih besar atau sama dengan</strong> key di parent-nya.</p>
+      <p>Konsekuensi: <strong>key terkecil selalu berada di root</strong> → akses minimum O(1)!</p>
+      <div class="note teal">📐 Untuk min-heap: parent.key ≤ child.key di semua level</div>
+      <div style="background:var(--bg);border-radius:10px;padding:16px;margin-top:12px;font-family:'Fira Code',monospace;font-size:13px;color:var(--muted);text-align:center">
+        <div style="color:var(--em);font-size:18px;font-weight:700;margin-bottom:8px">[4]</div>
+        <div style="display:flex;justify-content:center;gap:40px;margin-bottom:8px">
+          <span style="color:var(--teal)">[5]</span>
+          <span style="color:var(--teal)">[6]</span>
+        </div>
+        <div style="display:flex;justify-content:center;gap:16px">
+          <span>[15]</span><span>[9]</span><span>[7]</span><span>[20]</span>
+        </div>
+        <div style="margin-top:8px;font-size:10px;color:var(--dim)">4 ≤ 5 ≤ 15, 4 ≤ 5 ≤ 9, 4 ≤ 6 ≤ 7, 4 ≤ 6 ≤ 20 ✅</div>
+      </div>
+    </div>
+    <div class="cb shade">
+      <h3>🌳 Property 2: Complete Binary Tree</h3>
+      <p>Heap T dengan tinggi h adalah <strong>complete binary tree</strong> jika:</p>
+      <ul>
+        <li>Level 0 sampai h-1 penuh (level i memiliki tepat 2<sup>i</sup> node)</li>
+        <li>Node di level h berada di <strong>posisi paling kiri</strong></li>
+      </ul>
+      <div class="note gold">📐 Konsekuensi: Jika heap memiliki n node, tingginya = ⌊log₂n⌋ = O(log n). Ini yang membuat semua operasi O(log n)!</div>
+      <div style="background:var(--bg);border-radius:10px;padding:14px;margin-top:12px;font-family:'Fira Code',monospace;font-size:12px;color:var(--muted)">
+        n=7 → h=2 (penuh) ✅<br>
+        n=8 → h=3, level 3 mulai dari kiri ✅<br>
+        n=10 → h=3, ada 2 node di kiri level 3 ✅
+      </div>
+    </div>
+  </div>
+  <div class="cb shade">
+    <h3>📏 Tinggi Heap</h3>
+    <p>Karena heap adalah complete binary tree, jumlah node pada tinggi h memenuhi:</p>
+    <div style="background:var(--bg);border-radius:12px;padding:18px 22px;margin:12px 0;border:1px solid var(--border)">
+      <div style="font-family:'Fira Code',monospace;font-size:13.5px;color:var(--gold);line-height:2">
+        2<sup>h</sup> ≤ n ≤ 2<sup>h+1</sup> - 1<br>
+        h ≤ log₂(n) &lt; h+1<br>
+        ∴ <strong>h = ⌊log₂n⌋ = O(log n)</strong>
+      </div>
+    </div>
+    <div class="tw" style="margin-top:12px"><table>
+      <tr><th>n nodes</th><th>Height h</th><th>Max comparisons</th></tr>
+      <tr><td>7</td><td class="tg">2</td><td>2</td></tr>
+      <tr><td>15</td><td class="tg">3</td><td>3</td></tr>
+      <tr><td>1,000</td><td class="tg">9</td><td>9</td></tr>
+      <tr><td>1,000,000</td><td class="tg">19</td><td>19</td></tr>
+      <tr><td>1,000,000,000</td><td class="tg">29</td><td>29</td></tr>
+    </table></div>
+    <div class="note">💡 Untuk 1 miliar elemen, hanya butuh maksimal 29 perbandingan! Inilah keajaiban O(log n).</div>
+  </div>
+</div>
+
+<!-- HEAP OPS -->
+<div class="sec" id="sec-heapops">
+  <div class="s-tag">// OPERASI</div>
+  <div class="s-title">Insert & Remove Min</div>
+  <div class="s-desc">Dua operasi kritis heap — keduanya menggunakan teknik "bubbling" untuk menjaga heap property.</div>
+  <div class="tabbar">
+    <button class="tbtn active" onclick="tab('ops','insert')">Heap Insert</button>
+    <button class="tbtn" onclick="tab('ops','remove')">Remove Min</button>
+  </div>
+  <div class="tpane active" id="tp-ops-insert">
+    <div class="cb shade">
+      <h3>⬆️ Heap Insertion — Up-heap Bubbling</h3>
+      <p>Untuk menyisipkan nilai baru ke heap:</p>
+      <div class="step"><div class="sn">1</div><div class="sb2"><div class="st">Tambahkan di posisi terakhir</div><div class="sd">Buat node baru di posisi <strong>rightmost available</strong> di level terbawah — ini menjadi <span class="hl">last node</span>. Heap tetap complete.</div></div></div>
+      <div class="step"><div class="sn">2</div><div class="sb2"><div class="st">Bandingkan dengan parent</div><div class="sd">Cek apakah node baru <strong>lebih kecil</strong> dari parent-nya.</div></div></div>
+      <div class="step"><div class="sn">3</div><div class="sb2"><div class="st">Swap jika perlu (up-heap bubbling)</div><div class="sd">Jika ya → swap node baru dengan parent. Ulangi langkah 2-3 (naik ke atas) sampai:<br>• Node baru sudah di root, ATAU<br>• Parent lebih kecil atau sama dengan node baru</div></div></div>
+      <div style="background:var(--bg);border-radius:12px;padding:18px;margin-top:12px;border:1px solid var(--border)">
+        <div style="font-family:'Fira Code',monospace;font-size:12px;color:var(--teal);line-height:1.9">
+          Insert <span style="color:var(--em)">2</span> ke heap [4,5,6,9,7,20,15]:<br>
+          <span style="color:var(--muted)">Step 1: tambah di akhir → [4,5,6,9,7,20,15,<span style="color:var(--em)">2</span>]</span><br>
+          <span style="color:var(--muted)">Step 2: parent(7) = idx 3 = key 9 → 2 &lt; 9 → SWAP</span><br>
+          <span style="color:var(--gold)">       → [4,5,6,<span style="color:var(--em)">2</span>,7,20,15,9]</span><br>
+          <span style="color:var(--muted)">Step 3: parent(3) = idx 1 = key 5 → 2 &lt; 5 → SWAP</span><br>
+          <span style="color:var(--gold)">       → [4,<span style="color:var(--em)">2</span>,6,5,7,20,15,9]</span><br>
+          <span style="color:var(--muted)">Step 4: parent(1) = idx 0 = key 4 → 2 &lt; 4 → SWAP</span><br>
+          <span style="color:var(--gold)">       → [<span style="color:var(--em)">2</span>,4,6,5,7,20,15,9] ✅ DONE</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tpane" id="tp-ops-remove">
+    <div class="cb shade">
+      <h3>⬇️ Remove Min — Down-heap Bubbling</h3>
+      <p>Kita hanya hapus root (minimum). Tapi bagaimana cara tetap menjaga heap property setelahnya?</p>
+      <div class="step"><div class="sn">1</div><div class="sb2"><div class="st">Pindahkan last node ke root</div><div class="sd">Gantikan root dengan <span class="hl">last node</span> (simpan root untuk di-return). Hapus last node dari posisi terakhir. Heap jadi complete lagi.</div></div></div>
+      <div class="step"><div class="sn">2</div><div class="sb2"><div class="st">Identifikasi child terkecil</div><div class="sd">Jika node tidak punya anak kanan → <span class="hl">c = anak kiri</span>. Jika punya dua anak → <span class="hl">c = anak dengan key lebih kecil</span>.</div></div></div>
+      <div class="step"><div class="sn">3</div><div class="sb2"><div class="st">Swap jika perlu (down-heap bubbling)</div><div class="sd">Jika c lebih kecil dari node saat ini → swap. Ulangi dari posisi baru sampai:<br>• Tidak ada anak yang lebih kecil, ATAU<br>• Node sudah di leaf</div></div></div>
+      <div style="background:var(--bg);border-radius:12px;padding:18px;margin-top:12px;border:1px solid var(--border)">
+        <div style="font-family:'Fira Code',monospace;font-size:12px;color:var(--teal);line-height:1.9">
+          Remove_min dari [2,4,6,5,7,20,15,9]:<br>
+          <span style="color:var(--muted)">Step 1: swap root(2) ↔ last(9), pop 2</span><br>
+          <span style="color:var(--gold)">       → [<span style="color:var(--em)">9</span>,4,6,5,7,20,15] return 2</span><br>
+          <span style="color:var(--muted)">Step 2: children of 9: left=4, right=6 → min=4 → SWAP</span><br>
+          <span style="color:var(--gold)">       → [4,<span style="color:var(--em)">9</span>,6,5,7,20,15]</span><br>
+          <span style="color:var(--muted)">Step 3: children of 9: left=5, right=7 → min=5 → SWAP</span><br>
+          <span style="color:var(--gold)">       → [4,5,6,<span style="color:var(--em)">9</span>,7,20,15] ✅ DONE</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ARRAY REP -->
+<div class="sec" id="sec-array">
+  <div class="s-tag">// IMPLEMENTASI</div>
+  <div class="s-title">Array-Based Representation</div>
+  <div class="s-desc">Complete binary tree bisa direpresentasikan dalam array tanpa perlu pointer sama sekali — hanya rumus indeks!</div>
+  <div class="cb shade">
+    <h3>🔢 Level Numbering</h3>
+    <p>Elemen di posisi p dalam tree disimpan di array A dengan indeks <span class="hl">f(p)</span>:</p>
+    <div style="background:var(--bg);border-radius:12px;padding:18px 22px;margin:12px 0;border:1px solid var(--border)">
+      <div style="font-family:'Fira Code',monospace;font-size:14px;color:var(--gold);line-height:2">
+        Jika p adalah <span style="color:var(--em)">root</span>:      f(p) = 0<br>
+        Jika p adalah <span style="color:var(--teal)">left child</span> dari q:  f(p) = 2·f(q) + 1<br>
+        Jika p adalah <span style="color:var(--violet)">right child</span> dari q: f(p) = 2·f(q) + 2<br><br>
+        Parent dari p (indeks j): <span style="color:var(--blue)">parent(j) = (j-1) // 2</span><br>
+        Left child dari j:        <span style="color:var(--teal)">left(j) = 2*j + 1</span><br>
+        Right child dari j:       <span style="color:var(--violet)">right(j) = 2*j + 2</span>
+      </div>
+    </div>
+  </div>
+  <div class="g2">
+    <div style="background:var(--bg);border-radius:14px;padding:20px;border:1px solid var(--border)">
+      <div style="font-family:'Fira Code',monospace;font-size:13px;color:var(--muted);text-align:center;line-height:2.2">
+        <div style="color:var(--em);font-size:20px;font-weight:700">4</div>
+        <div style="font-size:10px;color:var(--dim)">idx: 0</div>
+        <div style="display:flex;justify-content:center;gap:40px;margin-top:4px">
+          <div><div style="color:var(--teal);font-size:16px">5</div><div style="font-size:10px;color:var(--dim)">idx: 1</div></div>
+          <div><div style="color:var(--violet);font-size:16px">6</div><div style="font-size:10px;color:var(--dim)">idx: 2</div></div>
+        </div>
+        <div style="display:flex;justify-content:center;gap:16px;margin-top:4px">
+          <div><div>9</div><div style="font-size:10px;color:var(--dim)">3</div></div>
+          <div><div>7</div><div style="font-size:10px;color:var(--dim)">4</div></div>
+          <div><div>20</div><div style="font-size:10px;color:var(--dim)">5</div></div>
+          <div><div>15</div><div style="font-size:10px;color:var(--dim)">6</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="cb shade" style="margin:0">
+      <h3>🗂️ Array Representation</h3>
+      <div style="display:flex;gap:0;overflow-x:auto;border:1px solid var(--border);border-radius:8px;background:var(--bg)">
+        <div style="text-align:center;padding:10px 14px;border-right:1px solid var(--border)"><div style="font-size:9px;color:var(--muted);font-family:'Fira Code',monospace">idx</div><div style="font-size:10px;color:var(--dim);font-family:'Fira Code',monospace;margin-top:2px">0</div></div>
+        <div style="text-align:center;padding:10px 14px;border-right:1px solid var(--border)"><div style="font-size:9px;color:var(--muted)">idx</div><div style="font-size:10px;color:var(--dim);font-family:'Fira Code',monospace;margin-top:2px">1</div></div>
+        <div style="text-align:center;padding:10px 14px;border-right:1px solid var(--border)"><div style="font-size:9px;color:var(--muted)">idx</div><div style="font-size:10px;color:var(--dim);font-family:'Fira Code',monospace;margin-top:2px">2</div></div>
+        <div style="text-align:center;padding:10px 14px;border-right:1px solid var(--border)"><div style="font-size:9px;color:var(--muted)">idx</div><div style="font-size:10px;color:var(--dim);font-family:'Fira Code',monospace;margin-top:2px">3</div></div>
+        <div style="text-align:center;padding:10px 14px;border-right:1px solid var(--border)"><div style="font-size:9px;color:var(--muted)">idx</div><div style="font-size:10px;color:var(--dim);font-family:'Fira Code',monospace;margin-top:2px">4</div></div>
+        <div style="text-align:center;padding:10px 14px;border-right:1px solid var(--border)"><div style="font-size:9px;color:var(--muted)">idx</div><div style="font-size:10px;color:var(--dim);font-family:'Fira Code',monospace;margin-top:2px">5</div></div>
+        <div style="text-align:center;padding:10px 14px"><div style="font-size:9px;color:var(--muted)">idx</div><div style="font-size:10px;color:var(--dim);font-family:'Fira Code',monospace;margin-top:2px">6</div></div>
+      </div>
+      <div style="display:flex;gap:0;overflow-x:auto;border:1px solid var(--border);border-radius:8px;background:var(--s3);margin-top:4px">
+        <div style="text-align:center;padding:10px 18px;border-right:1px solid var(--border)"><span style="color:var(--em);font-family:'Fira Code',monospace;font-size:16px;font-weight:700">4</span></div>
+        <div style="text-align:center;padding:10px 18px;border-right:1px solid var(--border)"><span style="color:var(--teal);font-family:'Fira Code',monospace;font-size:16px;font-weight:700">5</span></div>
+        <div style="text-align:center;padding:10px 18px;border-right:1px solid var(--border)"><span style="color:var(--violet);font-family:'Fira Code',monospace;font-size:16px;font-weight:700">6</span></div>
+        <div style="text-align:center;padding:10px 18px;border-right:1px solid var(--border)"><span style="font-family:'Fira Code',monospace;font-size:16px">9</span></div>
+        <div style="text-align:center;padding:10px 18px;border-right:1px solid var(--border)"><span style="font-family:'Fira Code',monospace;font-size:16px">7</span></div>
+        <div style="text-align:center;padding:10px 18px;border-right:1px solid var(--border)"><span style="font-family:'Fira Code',monospace;font-size:16px">20</span></div>
+        <div style="text-align:center;padding:10px 18px"><span style="font-family:'Fira Code',monospace;font-size:16px">15</span></div>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-top:10px">Verifikasi: parent(3) = (3-1)//2 = 1 → nilai 5 ✅<br>left(1) = 2*1+1 = 3 → nilai 9 ✅<br>right(1) = 2*1+2 = 4 → nilai 7 ✅</p>
+    </div>
+  </div>
+  <div class="note teal">✅ <strong>Keunggulan Array-based:</strong> Tidak perlu pointer/referensi, akses parent/child O(1) dengan aritmatika indeks, cache-friendly (data berurutan di memori)!</div>
+</div>
+
+<!-- CODE -->
+<div class="sec" id="sec-code">
+  <div class="s-tag">// PYTHON</div>
+  <div class="s-title">Implementasi Lengkap Python</div>
+  <div class="s-desc">Kode penuh HeapPriorityQueue dari buku — setiap baris dijelaskan.</div>
+  <div class="tabbar">
+    <button class="tbtn active" onclick="tab('code','base')">Base Class</button>
+    <button class="tbtn" onclick="tab('code','heap')">HeapPriorityQueue</button>
+    <button class="tbtn" onclick="tab('code','updown')">Up/Down Heap</button>
+    <button class="tbtn" onclick="tab('code','main')">add & remove_min</button>
+    <button class="tbtn" onclick="tab('code','usage')">Usage & Demo</button>
+  </div>
+  <div class="tpane active" id="tp-code-base">
+    <div class="cbox"><div class="chead"><span class="clang">python — priority_queue_base.py</span><button class="cbtn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">class</span> <span class="cls">PriorityQueueBase</span>:
+    <span class="str">"""Abstract base class for a priority queue."""</span>
+
+    <span class="kw">class</span> <span class="cls">_Item</span>:
+        <span class="str">"""Lightweight composite to store priority queue items."""</span>
+        <span class="dec">__slots__</span> = (<span class="str">'_key'</span>, <span class="str">'_value'</span>)  <span class="cm"># memory optimization</span>
+
+        <span class="kw">def</span> <span class="fn">__init__</span>(self, k, v):
+            self._key = k      <span class="cm"># priority key</span>
+            self._value = v    <span class="cm"># associated value</span>
+
+        <span class="kw">def</span> <span class="fn">__lt__</span>(self, other):
+            <span class="cm"># Comparison based on key, not value</span>
+            <span class="cm"># Enables: item_a < item_b  →  item_a._key < item_b._key</span>
+            <span class="kw">return</span> self._key < other._key
+
+    <span class="kw">def</span> <span class="fn">is_empty</span>(self):
+        <span class="str">"""Return True if the priority queue is empty."""</span>
+        <span class="kw">return</span> <span class="fn">len</span>(self) == <span class="num">0</span>  <span class="cm"># relies on subclass __len__</span></pre></div>
+    <div class="note">💡 <code>__slots__</code> membatasi atribut yang bisa dimiliki objek → menghemat memori karena tidak perlu dictionary <code>__dict__</code>. <code>__lt__</code> memungkinkan operasi pembanding langsung antara dua _Item.</div>
+  </div>
+  <div class="tpane" id="tp-code-heap">
+    <div class="cbox"><div class="chead"><span class="clang">python — heap_priority_queue.py</span><button class="cbtn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">class</span> <span class="cls">HeapPriorityQueue</span>(<span class="cls">PriorityQueueBase</span>):
+    <span class="str">"""A min-oriented priority queue implemented with a binary heap."""</span>
+
+    <span class="cm"># ─── Helper methods for index arithmetic ───</span>
+
+    <span class="kw">def</span> <span class="fn">parent</span>(self, j):
+        <span class="str">"""Return index of parent of node at index j."""</span>
+        <span class="kw">return</span> (j - <span class="num">1</span>) // <span class="num">2</span>   <span class="cm"># integer division</span>
+
+    <span class="kw">def</span> <span class="fn">left</span>(self, j):
+        <span class="str">"""Return index of left child of node at index j."""</span>
+        <span class="kw">return</span> <span class="num">2</span> * j + <span class="num">1</span>
+
+    <span class="kw">def</span> <span class="fn">right</span>(self, j):
+        <span class="str">"""Return index of right child of node at index j."""</span>
+        <span class="kw">return</span> <span class="num">2</span> * j + <span class="num">2</span>
+
+    <span class="kw">def</span> <span class="fn">has_left</span>(self, j):
+        <span class="str">"""Return True if node at j has a left child."""</span>
+        <span class="kw">return</span> self.<span class="fn">left</span>(j) < <span class="fn">len</span>(self._data)
+
+    <span class="kw">def</span> <span class="fn">has_right</span>(self, j):
+        <span class="str">"""Return True if node at j has a right child."""</span>
+        <span class="kw">return</span> self.<span class="fn">right</span>(j) < <span class="fn">len</span>(self._data)
+
+    <span class="kw">def</span> <span class="fn">swap</span>(self, i, j):
+        <span class="str">"""Swap elements at indices i and j of the array."""</span>
+        <span class="cm"># Python's elegant tuple swap — no temp variable needed!</span>
+        self._data[i], self._data[j] = self._data[j], self._data[i]
+
+    <span class="kw">def</span> <span class="fn">__init__</span>(self):
+        <span class="str">"""Create a new empty Priority Queue."""</span>
+        self._data = []   <span class="cm"># list of _Item instances</span>
+
+    <span class="kw">def</span> <span class="fn">__len__</span>(self):
+        <span class="str">"""Return number of items in the priority queue."""</span>
+        <span class="kw">return</span> <span class="fn">len</span>(self._data)</pre></div>
+  </div>
+  <div class="tpane" id="tp-code-updown">
+    <div class="cbox"><div class="chead"><span class="clang">python — upheap & downheap</span><button class="cbtn" onclick="copyCode(this)">Copy</button></div>
+<pre>    <span class="kw">def</span> <span class="fn">_upheap</span>(self, j):
+        <span class="str">"""Bubble element at index j up to restore heap-order."""</span>
+        parent = self.<span class="fn">parent</span>(j)
+        <span class="cm"># Base cases: j > 0 (not root) AND element smaller than parent</span>
+        <span class="kw">if</span> j > <span class="num">0</span> <span class="kw">and</span> self._data[j] < self._data[parent]:
+            self.<span class="fn">swap</span>(j, parent)         <span class="cm"># swap with parent</span>
+            self.<span class="fn">_upheap</span>(parent)          <span class="cm"># recurse from parent's position</span>
+        <span class="cm"># Implicit base case: j==0 (at root) or parent is smaller/equal</span>
+
+    <span class="kw">def</span> <span class="fn">_downheap</span>(self, j):
+        <span class="str">"""Trickle element at index j down to restore heap-order."""</span>
+        <span class="kw">if</span> self.<span class="fn">has_left</span>(j):          <span class="cm"># only proceed if there's a child</span>
+            left = self.<span class="fn">left</span>(j)
+            small_child = left           <span class="cm"># assume left is smaller</span>
+
+            <span class="kw">if</span> self.<span class="fn">has_right</span>(j):
+                right = self.<span class="fn">right</span>(j)
+                <span class="kw">if</span> self._data[right] < self._data[left]:
+                    small_child = right  <span class="cm"># right is actually smaller</span>
+
+            <span class="cm"># Only swap if the smaller child is smaller than current node</span>
+            <span class="kw">if</span> self._data[small_child] < self._data[j]:
+                self.<span class="fn">swap</span>(j, small_child)
+                self.<span class="fn">_downheap</span>(small_child)  <span class="cm"># recurse downward</span>
+        <span class="cm"># Implicit base case: no children (leaf node) → done</span></pre></div>
+    <div class="note teal">💡 Both <code>_upheap</code> and <code>_downheap</code> are recursive. Setiap rekursi bergerak satu level → max O(h) = O(log n) rekursi. Python memiliki default recursion limit 1000, tapi untuk heap dengan 2^1000 node pun sudah cukup!</div>
+  </div>
+  <div class="tpane" id="tp-code-main">
+    <div class="cbox"><div class="chead"><span class="clang">python — add & remove_min</span><button class="cbtn" onclick="copyCode(this)">Copy</button></div>
+<pre>    <span class="kw">def</span> <span class="fn">add</span>(self, key, value):
+        <span class="str">"""Add a key-value pair to the priority queue."""</span>
+        <span class="cm"># 1. Create _Item and append to END of array</span>
+        self._data.<span class="fn">append</span>(self.<span class="cls">_Item</span>(key, value))
+        <span class="cm"># 2. Restore heap-order by bubbling UP from last position</span>
+        self.<span class="fn">_upheap</span>(<span class="fn">len</span>(self._data) - <span class="num">1</span>)
+        <span class="cm"># Time: O(log n) — at most h swaps going up the tree</span>
+
+    <span class="kw">def</span> <span class="fn">min</span>(self):
+        <span class="str">"""Return but do NOT remove (k, v) with minimum key."""</span>
+        <span class="kw">if</span> self.<span class="fn">is_empty</span>():
+            <span class="kw">raise</span> <span class="cls">Exception</span>(<span class="str">"Priority queue is empty."</span>)
+        item = self._data[<span class="num">0</span>]           <span class="cm"># root is always minimum</span>
+        <span class="kw">return</span> (item._key, item._value)
+        <span class="cm"># Time: O(1) — direct array access at index 0</span>
+
+    <span class="kw">def</span> <span class="fn">remove_min</span>(self):
+        <span class="str">"""Remove and return (k, v) tuple with minimum key."""</span>
+        <span class="kw">if</span> self.<span class="fn">is_empty</span>():
+            <span class="kw">raise</span> <span class="cls">Exception</span>(<span class="str">"Priority queue is empty."</span>)
+        <span class="cm"># Swap root (minimum) with last element</span>
+        self.<span class="fn">swap</span>(<span class="num">0</span>, <span class="fn">len</span>(self._data) - <span class="num">1</span>)
+        <span class="cm"># Pop the last element (original root) — now safe to remove</span>
+        item = self._data.<span class="fn">pop</span>()
+        <span class="cm"># Restore heap-order by trickling DOWN from new root</span>
+        self.<span class="fn">_downheap</span>(<span class="num">0</span>)
+        <span class="kw">return</span> (item._key, item._value)
+        <span class="cm"># Time: O(log n) — at most h swaps going down the tree</span>
+
+    <span class="kw">def</span> <span class="fn">is_empty</span>(self):
+        <span class="kw">return</span> <span class="fn">len</span>(self._data) == <span class="num">0</span></pre></div>
+  </div>
+  <div class="tpane" id="tp-code-usage">
+    <div class="cbox"><div class="chead"><span class="clang">python — usage demo</span><button class="cbtn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm"># ═══════════════════════════════════
+# DEMO: Emergency Room Priority Queue
+# ═══════════════════════════════════</span>
+pq = <span class="cls">HeapPriorityQueue</span>()
+
+<span class="cm"># Add patients (key = severity, lower = more critical)</span>
+pq.<span class="fn">add</span>(<span class="num">3</span>, <span class="str">"Pasien A - Demam ringan"</span>)
+pq.<span class="fn">add</span>(<span class="num">1</span>, <span class="str">"Pasien B - Serangan jantung"</span>)
+pq.<span class="fn">add</span>(<span class="num">2</span>, <span class="str">"Pasien C - Patah tulang"</span>)
+pq.<span class="fn">add</span>(<span class="num">5</span>, <span class="str">"Pasien D - Luka gores kecil"</span>)
+pq.<span class="fn">add</span>(<span class="num">1</span>, <span class="str">"Pasien E - Sesak napas parah"</span>)
+
+<span class="fn">print</span>(<span class="str">f"Pasien menunggu: {len(pq)}"</span>)
+<span class="fn">print</span>(<span class="str">f"Pasien berikutnya: {pq.min()}"</span>)
+<span class="cm"># Output: (1, 'Pasien B - Serangan jantung')</span>
+
+<span class="cm"># Process patients in priority order</span>
+<span class="fn">print</span>(<span class="str">"\n--- Urutan Penanganan ---"</span>)
+<span class="kw">while not</span> pq.<span class="fn">is_empty</span>():
+    priority, patient = pq.<span class="fn">remove_min</span>()
+    <span class="fn">print</span>(<span class="str">f"Priority {priority}: {patient}"</span>)
+
+<span class="cm"># Output:
+# Priority 1: Pasien B - Serangan jantung
+# Priority 1: Pasien E - Sesak napas parah
+# Priority 2: Pasien C - Patah tulang
+# Priority 3: Pasien A - Demam ringan
+# Priority 5: Pasien D - Luka gores kecil</span>
+
+<span class="cm"># ═══ Python Built-in Heap (heapq) ═══</span>
+<span class="kw">import</span> heapq
+
+heap = []
+heapq.<span class="fn">heappush</span>(heap, (<span class="num">3</span>, <span class="str">"task A"</span>))
+heapq.<span class="fn">heappush</span>(heap, (<span class="num">1</span>, <span class="str">"task B"</span>))
+heapq.<span class="fn">heappush</span>(heap, (<span class="num">2</span>, <span class="str">"task C"</span>))
+
+priority, task = heapq.<span class="fn">heappop</span>(heap)
+<span class="fn">print</span>(<span class="str">f"First task: {task}"</span>)  <span class="cm"># task B</span>
+
+<span class="cm"># ═══ CPU Scheduling Simulation ═══</span>
+<span class="kw">import</span> heapq
+
+<span class="kw">class</span> <span class="cls">CPUScheduler</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self):
+        self.job_queue = []   <span class="cm"># min-heap: (priority, length, name)</span>
+        self.time_slice = <span class="num">0</span>
+        self.current_job = <span class="kw">None</span>
+        self.job_remaining = <span class="num">0</span>
+
+    <span class="kw">def</span> <span class="fn">add_job</span>(self, name, length, priority):
+        heapq.<span class="fn">heappush</span>(self.job_queue, (priority, length, name))
+
+    <span class="kw">def</span> <span class="fn">tick</span>(self):
+        self.time_slice += <span class="num">1</span>
+        <span class="kw">if</span> self.job_remaining == <span class="num">0</span>:   <span class="cm"># no current job</span>
+            <span class="kw">if</span> self.job_queue:
+                p, l, name = heapq.<span class="fn">heappop</span>(self.job_queue)
+                self.current_job = name
+                self.job_remaining = l
+        <span class="kw">if</span> self.job_remaining > <span class="num">0</span>:
+            self.job_remaining -= <span class="num">1</span>
+            <span class="fn">print</span>(<span class="str">f"[t={self.time_slice}] Running: {self.current_job}"</span>)
+
+scheduler = <span class="cls">CPUScheduler</span>()
+scheduler.<span class="fn">add_job</span>(<span class="str">"Chrome"</span>, <span class="num">3</span>, <span class="num">5</span>)
+scheduler.<span class="fn">add_job</span>(<span class="str">"System"</span>, <span class="num">2</span>, <span class="num">-10</span>)  <span class="cm"># highest priority</span>
+scheduler.<span class="fn">add_job</span>(<span class="str">"Python"</span>, <span class="num">4</span>, <span class="num">0</span>)
+<span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(<span class="num">9</span>):
+    scheduler.<span class="fn">tick</span>()</pre></div>
+  </div>
+</div>
+
+<!-- COMPLEXITY -->
+<div class="sec" id="sec-complexity">
+  <div class="s-tag">// ANALISIS</div>
+  <div class="s-title">Time & Space Complexity</div>
+  <div class="s-desc">Mengapa binary heap jauh lebih baik dari struktur data sederhana untuk priority queue?</div>
+  <div class="tw"><table>
+    <tr><th>Operasi</th><th>Running Time</th><th>Penjelasan</th></tr>
+    <tr><td><span class="hl">len(P)</span></td><td class="tg">O(1)</td><td>Return len(self._data) — operasi list Python</td></tr>
+    <tr><td><span class="hl">P.is_empty()</span></td><td class="tg">O(1)</td><td>Cek len == 0</td></tr>
+    <tr><td><span class="hl">P.min()</span></td><td class="tg">O(1)</td><td>Minimum selalu di root (index 0) → akses langsung</td></tr>
+    <tr><td><span class="hl">P.add()</span></td><td class="ty">O(log n)</td><td>Append O(1) + up-heap O(h) = O(log n)</td></tr>
+    <tr><td><span class="hl">P.remove_min()</span></td><td class="ty">O(log n)</td><td>Swap O(1) + pop O(1) + down-heap O(h) = O(log n)</td></tr>
+  </table></div>
+  <div class="g2" style="margin-top:16px">
+    <div class="cb shade">
+      <h3>🧮 Mengapa O(log n)?</h3>
+      <ul>
+        <li>Heap T berisi n node, tinggi = O(log n) karena complete binary tree</li>
+        <li>Up-heap: naik dari leaf ke root → max h level = O(log n) swap</li>
+        <li>Down-heap: turun dari root ke leaf → max h level = O(log n) swap</li>
+        <li>Array-based: mencari posisi terakhir → O(1) (indeks n-1)</li>
+        <li>Linked-tree: mencari posisi terakhir → O(log n) perlu traversal</li>
+      </ul>
+    </div>
+    <div class="cb shade">
+      <h3>💾 Space Complexity</h3>
+      <ul>
+        <li>Array-based heap: O(n) untuk n item</li>
+        <li>Tidak ada pointer overhead (vs linked list yang butuh 2 pointer/node)</li>
+        <li>Cache-friendly: data contigu di memori</li>
+        <li>Python heapq: uses list internally → O(n)</li>
+      </ul>
+      <div class="note teal">✅ Array-based heap adalah implementasi optimal — memori efisien dan cache-friendly!</div>
+    </div>
+  </div>
+  <div class="cb shade">
+    <h3>📊 Perbandingan Final: Untuk n = 1,000,000 operasi</h3>
+    <div class="tw"><table>
+      <tr><th>Struktur</th><th>add (1M kali)</th><th>remove_min (1M kali)</th><th>Total</th></tr>
+      <tr><td>Unsorted List</td><td class="tg">1M ops</td><td class="tr">1 Triliun ops</td><td class="tr">~1T</td></tr>
+      <tr><td>Sorted List</td><td class="tr">1 Triliun ops</td><td class="tg">1M ops</td><td class="tr">~1T</td></tr>
+      <tr><td class="ty">Binary Heap ⭐</td><td class="ty">20M ops</td><td class="ty">20M ops</td><td class="tg">~40M</td></tr>
+    </table></div>
+    <p style="font-size:12px;color:var(--muted);margin-top:8px">O(n log n) total untuk n operasi vs O(n²) untuk list-based implementations. Perbedaan 25,000x untuk n=1M!</p>
+  </div>
+</div>
+
+<!-- VISUALIZER -->
+<div class="sec" id="sec-viz">
+  <div class="s-tag">// PLAYGROUND</div>
+  <div class="s-title">Heap Visualizer</div>
+  <div class="s-desc">Tambah dan hapus elemen secara interaktif. Lihat up-heap dan down-heap bekerja langsung di tree dan array!</div>
+  <div class="viz-wrap">
+    <div class="viz-title">// MIN-HEAP INTERACTIVE VISUALIZER</div>
+    <canvas id="heapCanvas"></canvas>
+    <div class="arr-strip" id="arrStrip"></div>
+    <div class="ctrl-row">
+      <input class="ctrl-input" id="insertVal" type="number" placeholder="key" value="5">
+      <input class="ctrl-input" id="insertLabel" type="text" placeholder="value" value="item" style="width:120px">
+      <button class="btn btn-red" onclick="vizInsert()">⬆ Insert</button>
+      <button class="btn btn-teal" onclick="vizRemoveMin()">⬇ Remove Min</button>
+      <button class="btn btn-gold" onclick="vizPeekMin()">👁 Peek Min</button>
+      <button class="btn btn-ghost" onclick="vizReset()">↺ Reset</button>
+    </div>
+    <div class="viz-log" id="vizLog">// Ready — insert a node to begin!</div>
+  </div>
+</div>
+
+<!-- SCHEDULER -->
+<div class="sec" id="sec-sched">
+  <div class="s-tag">// SIMULASI</div>
+  <div class="s-title">CPU Job Scheduler</div>
+  <div class="s-desc">Simulasikan CPU scheduler dengan priority queue. Tambah job, klik Next Tick, dan lihat OS memilih job berprioritas tertinggi!</div>
+  <div class="sched-wrap">
+    <div style="font-family:'Fira Code',monospace;font-size:10px;color:var(--em);letter-spacing:2px;text-transform:uppercase;margin-bottom:16px">// CPU SCHEDULER SIMULATOR</div>
+    <div class="job-form">
+      <div class="job-ig"><label>Job Name</label><input id="jName" type="text" value="Chrome" style="width:120px"></div>
+      <div class="job-ig"><label>Length (slices)</label><input id="jLen" type="number" value="3" min="1" max="20"></div>
+      <div class="job-ig"><label>Priority (-20 high, 19 low)</label><input id="jPri" type="number" value="0" min="-20" max="19"></div>
+      <button class="btn btn-red" onclick="schedAddJob()" style="margin-top:20px">+ Add Job</button>
+    </div>
+    <div class="sched-cpu" id="schedCPU">
+      <div class="cpu-icon">🖥️</div>
+      <div class="cpu-info">
+        <h4 id="cpuJobName">CPU IDLE</h4>
+        <p id="cpuDetail">No job running. Add jobs and click Next Tick.</p>
+      </div>
+    </div>
+    <div class="sched-queue">
+      <h4>WAITING QUEUE (sorted by priority)</h4>
+      <div id="schedQueueViz">—</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+      <button class="btn btn-teal" onclick="schedTick()">▶ Next Tick</button>
+      <button class="btn btn-violet" onclick="schedRun10()">⏩ Run 10 Ticks</button>
+      <button class="btn btn-ghost" onclick="schedReset()">↺ Reset</button>
+      <span style="font-family:'Fira Code',monospace;font-size:12px;color:var(--muted);align-self:center">Time slice: <span id="schedTime" style="color:var(--gold)">0</span></span>
+    </div>
+    <div class="sched-log" id="schedLog">// Add jobs and click Next Tick to start simulation...</div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="sec" id="sec-quiz">
+  <div class="s-tag">// LATIHAN</div>
+  <div class="s-title">Quiz</div>
+  <div class="s-desc">Uji pemahamanmu tentang Priority Queue dan Heap!</div>
+  <div id="quizContainer"></div>
+  <div class="scorebox" id="scoreBox">
+    <div style="font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;font-family:'Fira Code',monospace">SKOR AKHIR</div>
+    <div class="scorebig" id="scoreBig"></div>
+    <div id="scoreMsg" style="margin-top:10px;font-size:15px;color:var(--muted)"></div>
+    <button onclick="resetQuiz()" style="margin-top:20px;padding:11px 28px;background:var(--em);color:#fff;border:none;border-radius:10px;cursor:pointer;font-weight:800;font-size:14px;font-family:'Cabinet Grotesk',sans-serif">Ulangi Quiz</button>
+  </div>
+</div>
+
+<!-- CHEAT -->
+<div class="sec" id="sec-cheat">
+  <div class="s-tag">// RINGKASAN</div>
+  <div class="s-title">Cheat Sheet</div>
+  <div class="s-desc">Semua rumus dan fakta kunci tentang Priority Queue & Heap.</div>
+  <div class="cheat-grid">
+    <div class="cc"><h4>ADT Operations</h4>
+      <div class="ci">add(k,v): <span class="v">O(log n)</span></div>
+      <div class="ci">min(): <span class="v">O(1)</span></div>
+      <div class="ci">remove_min(): <span class="v">O(log n)</span></div>
+      <div class="ci">is_empty(): <span class="v">O(1)</span></div>
+      <div class="ci">len(): <span class="v">O(1)</span></div>
+    </div>
+    <div class="cc"><h4>Index Formula</h4>
+      <div class="ci">parent(j): <span class="v">(j-1) // 2</span></div>
+      <div class="ci">left(j): <span class="v">2*j + 1</span></div>
+      <div class="ci">right(j): <span class="v">2*j + 2</span></div>
+      <div class="ci">has_left(j): <span class="v">left(j) &lt; len</span></div>
+      <div class="ci">has_right(j): <span class="v">right(j) &lt; len</span></div>
+    </div>
+    <div class="cc"><h4>Heap Properties</h4>
+      <div class="ci">Heap-Order: <span class="v">parent.key ≤ child.key</span></div>
+      <div class="ci">Min always at: <span class="v">root (index 0)</span></div>
+      <div class="ci">Complete BT: <span class="v">fill left to right</span></div>
+      <div class="ci">Height: <span class="v">⌊log₂n⌋ = O(log n)</span></div>
+    </div>
+    <div class="cc"><h4>Insert (add)</h4>
+      <div class="ci">1. <span class="v">append to end</span></div>
+      <div class="ci">2. <span class="v">_upheap(len-1)</span></div>
+      <div class="ci">3. <span class="v">swap if key &lt; parent</span></div>
+      <div class="ci">4. <span class="v">repeat until root/ok</span></div>
+    </div>
+    <div class="cc"><h4>Remove Min</h4>
+      <div class="ci">1. <span class="v">swap(0, last)</span></div>
+      <div class="ci">2. <span class="v">pop() last</span></div>
+      <div class="ci">3. <span class="v">_downheap(0)</span></div>
+      <div class="ci">4. <span class="v">swap with smaller child</span></div>
+    </div>
+    <div class="cc"><h4>Python heapq</h4>
+      <div class="ci">heappush(h, item): <span class="v">O(log n)</span></div>
+      <div class="ci">heappop(h): <span class="v">O(log n)</span></div>
+      <div class="ci">h[0]: <span class="v">peek min O(1)</span></div>
+      <div class="ci">heapify(list): <span class="v">O(n)</span></div>
+    </div>
+  </div>
+  <div class="note teal" style="margin-top:20px">🎓 <strong>Tip Ujian:</strong> Selalu gambar tree + array bersamaan saat trace insert/remove. Ingat: insert = append+upheap, remove = swap-root-last+pop+downheap. Tinggi = ⌊log₂n⌋ yang menjamin O(log n).</div>
+</div>
+
+</main>
+
+<!-- ══════════ SCRIPTS ══════════ -->
+<script>
+/* ─── NAV ─── */
+const allSecs=['home','why','adt','heap','heapops','array','code','complexity','viz','sched','quiz','cheat'];
+const visited=new Set(['home']);
+function show(n){
+  allSecs.forEach(s=>document.getElementById('sec-'+s)?.classList.remove('active'));
+  const el=document.getElementById('sec-'+n);
+  if(el){el.classList.add('active');el.classList.add('fade-up');}
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(i=>{if(i.getAttribute('onclick')?.includes("'"+n+"'"))i.classList.add('active');});
+  visited.add(n);
+  const pct=Math.round(visited.size/allSecs.length*100);
+  document.getElementById('pfill').style.width=pct+'%';
+  document.getElementById('ppct').textContent=pct+'%';
+  if(n==='quiz')initQuiz();
+  if(n==='viz'){setTimeout(()=>{renderHeap();renderArr();},50);}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function tab(sec,name){
+  const p='tp-'+sec+'-';
+  document.querySelectorAll('[id^="'+p+'"]').forEach(e=>e.classList.remove('active'));
+  document.getElementById(p+name)?.classList.add('active');
+  document.querySelectorAll(`#sec-${sec} .tbtn`).forEach(b=>{
+    if(b.getAttribute('onclick')?.includes("'"+name+"'"))b.classList.add('active');
+    else b.classList.remove('active');
+  });
+}
+function copyCode(btn){
+  const pre=btn.closest('.cbox').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(()=>{btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',2000);});
+}
+
+/* ─────────────────────────────────
+   HEAP VISUALIZER
+───────────────────────────────── */
+let heapData=[]; // array of {key, label}
+let heapAnimFrame=null;
+let highlightIdx=-1;
+let swapA=-1,swapB=-1;
+
+function hParent(j){return(j-1)>>1}
+function hLeft(j){return 2*j+1}
+function hRight(j){return 2*j+2}
+
+function vizLog(msg){document.getElementById('vizLog').textContent='> '+msg;}
+
+function vizInsert(){
+  const k=parseInt(document.getElementById('insertVal').value);
+  const v=document.getElementById('insertLabel').value||'item';
+  if(isNaN(k)){vizLog('Enter a valid key!');return;}
+  if(heapData.length>=31){vizLog('Max 31 nodes for display!');return;}
+  heapData.push({key:k,label:v});
+  const j=heapData.length-1;
+  vizLog(`Inserting key=${k} at index ${j} → starting upheap...`);
+  animUpheap(j,()=>{vizLog(`Done! key=${k} settled at index ${findIdx(k,j)}. Heap size: ${heapData.length}`);});
+}
+
+function findIdx(key,startJ){
+  // after upheap, find where the item settled
+  for(let i=0;i<heapData.length;i++) if(heapData[i].key===key) return i;
+  return startJ;
+}
+
+function animUpheap(j,cb){
+  const parent=hParent(j);
+  if(j>0 && heapData[j].key < heapData[parent].key){
+    swapA=j;swapB=parent;
+    renderHeap();renderArr();
+    setTimeout(()=>{
+      [heapData[j],heapData[parent]]=[heapData[parent],heapData[j]];
+      swapA=-1;swapB=-1;
+      renderHeap();renderArr();
+      setTimeout(()=>animUpheap(parent,cb),300);
+    },400);
+  } else {
+    highlightIdx=j;
+    renderHeap();renderArr();
+    setTimeout(()=>{highlightIdx=-1;renderHeap();renderArr();if(cb)cb();},600);
+  }
+}
+
+function vizRemoveMin(){
+  if(heapData.length===0){vizLog('Heap is empty!');return;}
+  const minKey=heapData[0].key;
+  const minLabel=heapData[0].label;
+  const last=heapData.length-1;
+  swapA=0;swapB=last;
+  vizLog(`Swapping root(${minKey}) with last(${heapData[last].key})...`);
+  renderHeap();renderArr();
+  setTimeout(()=>{
+    [heapData[0],heapData[last]]=[heapData[last],heapData[0]];
+    heapData.pop();
+    swapA=-1;swapB=-1;
+    renderHeap();renderArr();
+    vizLog(`Removed (${minKey},"${minLabel}"). Running downheap from root...`);
+    setTimeout(()=>animDownheap(0,()=>{vizLog(`Done! Removed min=(${minKey},"${minLabel}"). Heap size: ${heapData.length}`);}),300);
+  },500);
+}
+
+function animDownheap(j,cb){
+  const l=hLeft(j), r=hRight(j);
+  const n=heapData.length;
+  let sc=l;
+  if(l>=n){if(cb)cb();return;}
+  if(r<n && heapData[r].key<heapData[l].key) sc=r;
+  if(heapData[sc].key<heapData[j].key){
+    swapA=j;swapB=sc;
+    renderHeap();renderArr();
+    setTimeout(()=>{
+      [heapData[j],heapData[sc]]=[heapData[sc],heapData[j]];
+      swapA=-1;swapB=-1;
+      renderHeap();renderArr();
+      setTimeout(()=>animDownheap(sc,cb),300);
+    },400);
+  } else {
+    if(cb)cb();
+  }
+}
+
+function vizPeekMin(){
+  if(heapData.length===0){vizLog('Heap is empty!');return;}
+  highlightIdx=0;renderHeap();renderArr();
+  vizLog(`Min = (key=${heapData[0].key}, "${heapData[0].label}") — at root (O(1) access)`);
+  setTimeout(()=>{highlightIdx=-1;renderHeap();renderArr();},1200);
+}
+
+function vizReset(){
+  heapData=[{key:4,label:'D'},{key:7,label:'G'},{key:6,label:'F'},{key:9,label:'I'},{key:8,label:'H'}];
+  swapA=-1;swapB=-1;highlightIdx=-1;
+  renderHeap();renderArr();
+  vizLog('Reset to default heap [4,7,6,9,8]');
+}
+
+/* ── Canvas Drawing ── */
+function renderHeap(){
+  const canvas=document.getElementById('heapCanvas');
+  if(!canvas)return;
+  const W=canvas.offsetWidth||700;
+  const H=280;
+  canvas.width=W*window.devicePixelRatio||W;
+  canvas.height=H*window.devicePixelRatio||H;
+  canvas.style.width=W+'px';canvas.style.height=H+'px';
+  const ctx=canvas.getContext('2d');
+  const dpr=window.devicePixelRatio||1;
+  ctx.scale(dpr,dpr);
+  ctx.clearRect(0,0,W,H);
+
+  const n=heapData.length;
+  if(n===0){
+    ctx.fillStyle='#2a3f5c';ctx.font='14px Fira Code';ctx.textAlign='center';
+    ctx.fillText('(empty heap)',W/2,H/2);return;
+  }
+
+  // compute positions
+  const levels=Math.floor(Math.log2(n))+1;
+  const nodeR=22;
+  const positions=[];
+  for(let i=0;i<n;i++){
+    const lv=Math.floor(Math.log2(i+1));
+    const levelStart=Math.pow(2,lv)-1;
+    const levelCount=Math.min(Math.pow(2,lv),n-levelStart);
+    const pos=i-levelStart;
+    const levelW=W/(levelCount+1);
+    const x=levelW*(pos+1);
+    const y=40+lv*(Math.min(56,(H-50)/levels));
+    positions.push({x,y});
+  }
+
+  // draw edges
+  ctx.lineWidth=1.5;
+  for(let i=1;i<n;i++){
+    const p=hParent(i);
+    ctx.strokeStyle=(swapA===i&&swapB===p)||(swapA===p&&swapB===i)?'#f0a832':'#1f2a3c';
+    ctx.beginPath();ctx.moveTo(positions[p].x,positions[p].y);ctx.lineTo(positions[i].x,positions[i].y);ctx.stroke();
+  }
+
+  // draw nodes
+  for(let i=0;i<n;i++){
+    const {x,y}=positions[i];
+    const isSwapA=swapA===i, isSwapB=swapB===i, isHL=highlightIdx===i;
+    const isRoot=i===0;
+    const fillColor=isSwapA?'#f0a832':isSwapB?'#38c9b0':isHL?'rgba(224,82,82,0.8)':isRoot?'#e05252':'#181e2a';
+    const strokeColor=isSwapA?'#f5c84a':isSwapB?'#4de0cb':isHL?'#e05252':isRoot?'rgba(224,82,82,0.6)':'#1f2a3c';
+    // shadow
+    ctx.shadowColor=isRoot?'rgba(224,82,82,0.5)':'rgba(0,0,0,0.3)';
+    ctx.shadowBlur=isRoot?12:6;
+    // circle
+    ctx.beginPath();ctx.arc(x,y,nodeR,0,Math.PI*2);
+    ctx.fillStyle=fillColor;ctx.fill();
+    ctx.strokeStyle=strokeColor;ctx.lineWidth=2;ctx.stroke();
+    ctx.shadowBlur=0;
+    // key
+    ctx.fillStyle=isSwapA||isSwapB?'#000':'#e8eef8';
+    ctx.font=`bold 15px Fira Code`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(heapData[i].key,x,y-4);
+    // label
+    ctx.fillStyle=isSwapA||isSwapB?'#000':'#5a6e8a';
+    ctx.font='9px Cabinet Grotesk';
+    ctx.fillText(heapData[i].label,x,y+9);
+    // index badge
+    ctx.fillStyle='rgba(255,255,255,0.12)';
+    ctx.beginPath();ctx.arc(x+nodeR-4,y-nodeR+4,9,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#5a6e8a';ctx.font='8px Fira Code';
+    ctx.fillText(i,x+nodeR-4,y-nodeR+4);
+  }
+}
+
+function renderArr(){
+  const strip=document.getElementById('arrStrip');
+  if(!strip)return;
+  strip.innerHTML=heapData.map((item,i)=>{
+    const cls=i===swapA?'arr-cell swap-a':i===swapB?'arr-cell swap-b':i===highlightIdx?'arr-cell highlight':'arr-cell';
+    return`<div class="${cls}"><span class="idx">[${i}]</span><span class="val">${item.key}</span><span style="font-size:9px;color:var(--muted);font-family:'Fira Code',monospace">${item.label}</span></div>`;
+  }).join('')||'<div style="padding:12px 16px;font-size:12px;color:var(--muted);font-family:\'Fira Code\',monospace">(empty)</div>';
+}
+
+// Init heap
+vizReset();
+window.addEventListener('resize',()=>{if(document.getElementById('sec-viz').classList.contains('active')){renderHeap();}});
+
+/* ─────────────────────────────────
+   CPU SCHEDULER SIMULATOR
+───────────────────────────────── */
+let schedQueue=[];   // [{name,priority,remaining}]
+let schedTime=0;
+let schedCurrent=null;
+let schedLog_=[];
+
+function schedLog(msg){
+  schedLog_.push(msg);
+  const el=document.getElementById('schedLog');
+  el.textContent=schedLog_.slice(-30).join('\n');
+  el.scrollTop=el.scrollHeight;
+}
+
+function schedAddJob(){
+  const name=document.getElementById('jName').value.trim()||'Job';
+  const len=parseInt(document.getElementById('jLen').value)||1;
+  const pri=parseInt(document.getElementById('jPri').value)||0;
+  schedQueue.push({name,priority:pri,length:len,remaining:len});
+  schedQueue.sort((a,b)=>a.priority-b.priority);
+  schedLog(`[t=${schedTime}] Added job "${name}" (priority=${pri}, length=${len})`);
+  schedUpdateQueueViz();
+}
+
+function schedTick(){
+  schedTime++;
+  document.getElementById('schedTime').textContent=schedTime;
+  // pick job
+  if(!schedCurrent||schedCurrent.remaining<=0){
+    if(schedQueue.length>0){
+      schedCurrent=schedQueue.shift();
+      schedLog(`[t=${schedTime}] → CPU picks "${schedCurrent.name}" (priority=${schedCurrent.priority})`);
+    } else {
+      schedCurrent=null;
+      schedLog(`[t=${schedTime}] CPU IDLE — no jobs in queue`);
+    }
+  }
+  if(schedCurrent){
+    schedCurrent.remaining--;
+    document.getElementById('cpuJobName').textContent=schedCurrent.name;
+    document.getElementById('cpuDetail').textContent=`priority=${schedCurrent.priority} | remaining=${schedCurrent.remaining}/${schedCurrent.length} slice(s)`;
+    if(schedCurrent.remaining<=0){
+      schedLog(`[t=${schedTime}] ✅ Completed: "${schedCurrent.name}"`);
+    } else {
+      schedLog(`[t=${schedTime}] Running: "${schedCurrent.name}" (${schedCurrent.remaining} left)`);
+    }
+  } else {
+    document.getElementById('cpuJobName').textContent='CPU IDLE';
+    document.getElementById('cpuDetail').textContent='No job running';
+  }
+  schedUpdateQueueViz();
+}
+
+function schedRun10(){for(let i=0;i<10;i++)schedTick();}
+
+function schedReset(){
+  schedQueue=[];schedTime=0;schedCurrent=null;schedLog_=[];
+  document.getElementById('schedTime').textContent='0';
+  document.getElementById('cpuJobName').textContent='CPU IDLE';
+  document.getElementById('cpuDetail').textContent='No job running. Add jobs and click Next Tick.';
+  document.getElementById('schedLog').textContent='// Simulation reset.';
+  schedUpdateQueueViz();
+}
+
+function schedUpdateQueueViz(){
+  const el=document.getElementById('schedQueueViz');
+  if(schedQueue.length===0){el.innerHTML='<span style="font-size:12px;color:var(--dim);font-family:\'Fira Code\',monospace">(empty)</span>';return;}
+  const colors=['#e05252','#f0a832','#38c9b0','#9b72cf','#4d9de0','#4caf7d'];
+  el.innerHTML=schedQueue.map((j,i)=>
+    `<span class="job-chip" style="border-color:${colors[i%colors.length]};color:${colors[i%colors.length]}">
+      ${j.name} <span style="font-size:9px;opacity:0.7">p=${j.priority} len=${j.remaining}</span>
+    </span>`
+  ).join('');
+}
+
+/* ─────────────────────────────────
+   QUIZ
+───────────────────────────────── */
+const quizData=[
+  {q:"Dalam binary min-heap, elemen dengan key TERKECIL selalu berada di...",opts:["Posisi paling kiri","Posisi root (index 0)","Posisi paling kanan","Level terbawah"],ans:1,explain:"Heap-Order Property: setiap parent.key ≤ child.key → root selalu memiliki key terkecil. Ini yang membuat P.min() bisa O(1)!"},
+  {q:"Mengapa insert ke heap memiliki kompleksitas O(log n)?",opts:["Karena harus mencari posisi yang tepat lebih dulu","Karena upheap melakukan swap maksimal h kali, dan h = O(log n) untuk complete binary tree","Karena harus memindahkan semua elemen","Karena harus membandingkan dengan semua elemen"],ans:1,explain:"Insert: append ke akhir O(1), lalu upheap bergerak dari leaf ke root. Setiap langkah naik 1 level. Tinggi heap = ⌊log₂n⌋ = O(log n) karena complete binary tree → upheap maksimal O(log n) swap."},
+  {q:"Untuk heap dengan 1000 node, berapa tinggi heap-nya?",opts:["500","100","9 atau 10","1000"],ans:2,explain:"Height = ⌊log₂(1000)⌋ = ⌊9.96⌋ = 9. Jadi maksimal 9-10 swap untuk insert/remove_min. Ini yang membuat heap sangat efisien!"},
+  {q:"Rumus untuk mendapatkan PARENT dari node di index j dalam array-based heap adalah...",opts:["(j+1) // 2","(j-1) // 2","j // 2","2*j + 1"],ans:1,explain:"parent(j) = (j-1) // 2. Contoh: j=5 → parent = (5-1)//2 = 2. j=6 → parent = (6-1)//2 = 2. Keduanya (index 5 dan 6) adalah anak dari node di index 2."},
+  {q:"Apa yang terjadi pada langkah pertama dari operasi remove_min()?",opts:["Hapus root langsung dan restrukturisasi","Pindahkan last node ke posisi root, lalu hapus last position","Cari minimum baru di seluruh array","Replace root dengan child terkecil"],ans:1,explain:"remove_min(): swap(root, last) → pop(last) → downheap(0). Alasannya: kita tidak bisa langsung hapus root karena akan merusak complete binary tree property. Dengan swap+pop, tree tetap complete, lalu downheap memperbaiki heap-order."},
+  {q:"Complete Binary Tree Property pada heap memastikan...",opts:["Semua leaf berada di level yang sama","Level 0 sampai h-1 penuh dan node di level h di posisi paling kiri","Setiap node memiliki tepat 2 anak","Root selalu memiliki key terkecil"],ans:1,explain:"Complete Binary Tree: level 0..h-1 harus penuh (2^i node per level), level h diisi dari kiri. Ini memastikan tinggi = O(log n) yang menjamin efisiensi semua operasi heap."},
+  {q:"Pada down-heap bubbling, ketika sebuah node punya 2 anak, node tersebut ditukar dengan...",opts:["Anak kiri selalu","Anak kanan selalu","Anak dengan key TERKECIL","Anak dengan key terbesar"],ans:2,explain:"Down-heap: pilih child terkecil untuk ditukar. Jika swap dengan child yang lebih besar, heap-order property akan dilanggar (parent bisa lebih besar dari child lainnya). Pilih smallest child memastikan heap-order tetap valid."},
+  {q:"P.min() pada binary heap memiliki kompleksitas O(1) karena...",opts:["Menggunakan binary search","Minimum selalu tersimpan di index 0 (root)","Heap sudah terurut penuh","Menggunakan hashtable untuk lookup cepat"],ans:1,explain:"Heap-Order Property menjamin root selalu minimum. Root tersimpan di index 0 array → akses O(1) langsung. Tidak perlu search!"},
+  {q:"Mengapa array-based representation lebih baik dari linked-tree untuk heap?",opts:["Array lebih lambat tapi lebih mudah dipahami","Tidak perlu pointer overhead, cache-friendly, dan mencari last node adalah O(1)","Linked-tree selalu menggunakan lebih banyak memori","Tidak ada alasan — keduanya sama saja"],ans:1,explain:"Array-based: (1) Tidak ada pointer overhead (hemat 2 pointer per node untuk DLL), (2) Data berurutan di memori → cache hits lebih banyak, (3) last node = index n-1 → O(1) vs O(log n) untuk linked tree."},
+  {q:"CPU Scheduler menggunakan priority queue. Jika dua job memiliki priority sama, manakah yang diproses pertama?",opts:["Job dengan nama lebih pendek","Job yang datang lebih awal (FIFO untuk priority yang sama)","Job dengan length lebih pendek","Dipilih secara acak"],ans:1,explain:"Priority queue adalah stable untuk priority yang sama hanya jika implementasinya mempertahankan insertion order. Python heapq biasanya FIFO untuk tie-breaking jika menggunakan tuple (priority, insertion_time, data). Dalam buku, perilaku ini tidak dijamin kecuali ditangani eksplisit."},
+  {q:"Berapakah jumlah swap MAKSIMUM yang dibutuhkan untuk insert ke heap dengan n=16 elemen?",opts:["16","8","4","2"],ans:2,explain:"n=16 → height h = ⌊log₂(16)⌋ = 4. Up-heap maksimal naik h=4 level → maksimal 4 swap. Inilah efisiensi O(log n)!"},
+];
+
+let answers={},quizDone=false;
+function initQuiz(){
+  if(quizDone)return;quizDone=true;
+  const c=document.getElementById('quizContainer');
+  c.innerHTML=quizData.map((q,qi)=>`<div class="qcard"><div class="qnum">SOAL ${qi+1} / ${quizData.length}</div><div class="qtxt">${q.q}</div><div class="qopts">${q.opts.map((o,oi)=>`<div class="qopt" id="qo-${qi}-${oi}" onclick="answer(${qi},${oi})"><span class="qltr">${['A','B','C','D'][oi]}</span><span>${o}</span></div>`).join('')}</div><div class="qfb" id="qf-${qi}"></div></div>`).join('');
+}
+function answer(qi,oi){
+  if(answers[qi]!==undefined)return;answers[qi]=oi;
+  const q=quizData[qi];
+  document.querySelectorAll(`[id^="qo-${qi}-"]`).forEach((opt,i)=>{if(i===q.ans)opt.classList.add('correct');else if(i===oi&&oi!==q.ans)opt.classList.add('wrong');});
+  const fb=document.getElementById('qf-'+qi);
+  fb.textContent=(oi===q.ans?'✅ Correct! ':'❌ Wrong. ')+q.explain;
+  fb.className='qfb show '+(oi===q.ans?'ok':'bad');
+  if(Object.keys(answers).length===quizData.length)showScore();
+}
+function showScore(){
+  const cor=Object.entries(answers).filter(([i,o])=>quizData[i].ans===Number(o)).length;
+  const p=Math.round(cor/quizData.length*100);
+  document.getElementById('scoreBig').textContent=cor+'/'+quizData.length+' ('+p+'%)';
+  const msgs=['Keep studying! 💪','Getting there! 📚','Good job! 🎯','Almost perfect! 🌟','Perfect! 🏆'];
+  document.getElementById('scoreMsg').textContent=p<40?msgs[0]:p<60?msgs[1]:p<80?msgs[2]:p<100?msgs[3]:msgs[4];
+  document.getElementById('scoreBox').classList.add('show');
+}
+function resetQuiz(){answers={};quizDone=false;document.getElementById('quizContainer').innerHTML='';document.getElementById('scoreBox').classList.remove('show');initQuiz();}
+
+// init
+document.getElementById('pfill').style.width='8%';
+document.getElementById('ppct').textContent='8%';
+</script>
+</body>
+</html>

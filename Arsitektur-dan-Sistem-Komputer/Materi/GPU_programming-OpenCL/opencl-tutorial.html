@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenCL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --bg2: #13161e;
+    --bg3: #1a1e28;
+    --bg4: #21263300;
+    --border: #2a2f3d;
+    --border2: #363c4e;
+    --text: #e8eaf2;
+    --muted: #7a8199;
+    --dim: #4a5068;
+    --accent: #7c6aff;
+    --accent2: #a594ff;
+    --teal: #2dd4bf;
+    --amber: #fbbf24;
+    --green: #4ade80;
+    --red: #f87171;
+    --gpu: #7c6aff;
+    --cpu: #2dd4bf;
+
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-display: 'Syne', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-display);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── GRID BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.3;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    margin-bottom: 48px;
+  }
+
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(124,106,255,.12);
+    border: 1px solid rgba(124,106,255,.3);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent2);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .header-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: .4; }
+  }
+
+  .header h1 {
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -.02em;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .header h1 span {
+    color: var(--accent);
+  }
+
+  .header p {
+    font-size: 16px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 520px;
+    font-weight: 400;
+  }
+
+  /* ── STEP NAV ── */
+  .step-nav {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 32px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .step-nav::-webkit-scrollbar { display: none; }
+
+  .step-btn {
+    flex-shrink: 0;
+    padding: 8px 16px;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+
+  .step-btn:hover { color: var(--text); background: var(--bg3); }
+
+  .step-btn.active {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 0 20px rgba(124,106,255,.4);
+  }
+
+  /* ── PROGRESS ── */
+  .progress-bar {
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 32px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--teal));
+    border-radius: 2px;
+    transition: width .4s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ── PANEL ── */
+  .panel { display: none; animation: fadeIn .3s ease; }
+  .panel.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── PANEL HEADER ── */
+  .panel-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .step-number {
+    flex-shrink: 0;
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: rgba(124,106,255,.15);
+    border: 1px solid rgba(124,106,255,.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .panel-header-text .label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 4px;
+  }
+
+  .panel-header-text h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -.01em;
+  }
+
+  .desc {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 20px;
+    font-weight: 400;
+  }
+
+  /* ── CODE BLOCK ── */
+  .code-wrap {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin: 20px 0;
+    overflow: hidden;
+  }
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg3);
+  }
+
+  .code-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .code-dot:nth-child(1) { background: #ff5f57; }
+  .code-dot:nth-child(2) { background: #ffbd2e; }
+  .code-dot:nth-child(3) { background: #28ca41; }
+
+  .code-filename {
+    margin-left: 4px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  pre {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.85;
+    padding: 20px 22px;
+    overflow-x: auto;
+    color: var(--text);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .c  { color: var(--dim); }          /* comment */
+  .kw { color: var(--accent2); font-weight: 500; }  /* keyword */
+  .fn { color: var(--teal); }         /* function */
+  .ty { color: var(--amber); }        /* type */
+  .st { color: var(--green); }        /* string */
+  .nm { color: #f9a8d4; }             /* number */
+
+  /* ── CALLOUT ── */
+  .note, .warn {
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    margin: 16px 0;
+    font-weight: 400;
+    font-family: var(--font-display);
+  }
+
+  .note {
+    background: rgba(45,212,191,.07);
+    border: 1px solid rgba(45,212,191,.2);
+    color: #81e6d9;
+  }
+
+  .warn {
+    background: rgba(251,191,36,.07);
+    border: 1px solid rgba(251,191,36,.2);
+    color: #fcd34d;
+  }
+
+  .note strong, .warn strong {
+    font-weight: 700;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* ── ANALOGY ── */
+  .analogy {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 16px 0;
+  }
+
+  .analogy-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .analogy-text {
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  /* ── VIS ROW ── */
+  .vis-section {
+    margin: 20px 0;
+  }
+
+  .vis-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 10px;
+  }
+
+  .vis-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+
+  .box {
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid;
+  }
+
+  .box-cpu {
+    background: rgba(45,212,191,.1);
+    border-color: rgba(45,212,191,.3);
+    color: var(--teal);
+  }
+
+  .box-gpu {
+    background: rgba(124,106,255,.1);
+    border-color: rgba(124,106,255,.3);
+    color: var(--accent2);
+  }
+
+  .box-gray {
+    background: var(--bg3);
+    border-color: var(--border);
+    color: var(--muted);
+  }
+
+  .arrow {
+    color: var(--dim);
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .arrow-green { color: var(--green); }
+
+  /* ── THREAD GRID ── */
+  .thread-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 8px;
+    margin: 16px 0;
+  }
+
+  .thread-cell {
+    background: rgba(124,106,255,.08);
+    border: 1px solid rgba(124,106,255,.2);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent2);
+    line-height: 1.5;
+  }
+
+  .thread-cell .thread-id {
+    font-size: 10px;
+    color: var(--dim);
+    margin-bottom: 2px;
+  }
+
+  .thread-cell .thread-result {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--green);
+  }
+
+  /* ── NEXT BUTTON ── */
+  .nav-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+    align-items: center;
+  }
+
+  .btn-next {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+    transition: all .2s;
+    box-shadow: 0 0 24px rgba(124,106,255,.3);
+  }
+
+  .btn-next:hover {
+    background: var(--accent2);
+    transform: translateY(-1px);
+    box-shadow: 0 0 32px rgba(124,106,255,.5);
+  }
+
+  .btn-next:active { transform: translateY(0); }
+
+  .btn-prev {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 10px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .2s;
+  }
+
+  .btn-prev:hover { color: var(--text); border-color: var(--border2); background: var(--bg3); }
+
+  .step-counter {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--dim);
+  }
+
+  /* ── PIPELINE SUMMARY ── */
+  .pipeline {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 4px 0;
+    scrollbar-width: none;
+    margin: 20px 0;
+  }
+
+  .pipeline::-webkit-scrollbar { display: none; }
+
+  .pipe-step {
+    flex-shrink: 0;
+    text-align: center;
+    padding: 10px 14px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: .04em;
+    transition: all .2s;
+  }
+
+  .pipe-step:first-child { border-radius: 8px 0 0 8px; }
+  .pipe-step:last-child  { border-radius: 0 8px 8px 0; }
+
+  .pipe-step.active-pipe {
+    background: rgba(124,106,255,.15);
+    border-color: rgba(124,106,255,.4);
+    color: var(--accent2);
+  }
+
+  .pipe-arrow {
+    flex-shrink: 0;
+    color: var(--dim);
+    font-size: 14px;
+    padding: 0 2px;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    margin-top: 60px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: gap;
+    gap: 12px;
+  }
+
+  .footer p {
+    font-size: 12px;
+    color: var(--dim);
+    font-family: var(--font-mono);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .chip-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1><span>OpenCL</span><br></h1>
+  </div>
+
+  <!-- PIPELINE BAR -->
+  <div class="pipeline" id="pipeline">
+    <div class="pipe-step active-pipe">Konsep</div><div class="pipe-arrow">›</div>
+    <div class="pipe-step">Kernel</div><div class="pipe-arrow">›</div>
+    <div class="pipe-step">Platform</div><div class="pipe-arrow">›</div>
+    <div class="pipe-step">Context</div><div class="pipe-arrow">›</div>
+    <div class="pipe-step">Buffer</div><div class="pipe-arrow">›</div>
+    <div class="pipe-step">Build</div><div class="pipe-arrow">›</div>
+    <div class="pipe-step">Eksekusi</div><div class="pipe-arrow">›</div>
+    <div class="pipe-step">Lengkap</div>
+  </div>
+
+  <!-- STEP NAV -->
+  <div class="step-nav">
+    <button class="step-btn active" onclick="goStep(0)">1 · Konsep</button>
+    <button class="step-btn" onclick="goStep(1)">2 · Kernel</button>
+    <button class="step-btn" onclick="goStep(2)">3 · Platform &amp; Device</button>
+    <button class="step-btn" onclick="goStep(3)">4 · Context &amp; Queue</button>
+    <button class="step-btn" onclick="goStep(4)">5 · Buffer</button>
+    <button class="step-btn" onclick="goStep(5)">6 · Kompilasi</button>
+    <button class="step-btn" onclick="goStep(6)">7 · Jalankan</button>
+    <button class="step-btn" onclick="goStep(7)">8 · Kode Lengkap</button>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress" style="width:12.5%"></div>
+  </div>
+
+  <!-- ════════════════════════════════ PANELS ════════════════════════════════ -->
+
+  <!-- PANEL 0: KONSEP -->
+  <div class="panel active" id="p0">
+    <div class="panel-header">
+      <div class="step-number">1</div>
+      <div class="panel-header-text">
+        <div class="label">Langkah 1 dari 8</div>
+        <h2>Apa yang mau kita lakukan?</h2>
+      </div>
+    </div>
+
+    <p class="desc">Tugasnya simpel: jumlahkan dua array <code style="font-family:var(--font-mono);color:var(--teal)">A</code> dan <code style="font-family:var(--font-mono);color:var(--teal)">B</code>, simpan hasilnya di <code style="font-family:var(--font-mono);color:var(--teal)">C</code>. Perbedaannya: CPU mengerjakan satu per satu, GPU mengerjakan semua elemen serentak.</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div>
+        <span class="code-filename">contoh.c (cara CPU biasa)</span>
+      </div>
+      <pre>A = [1,  2,  3,  4,  5,  6,  7,  8]
+B = [10, 20, 30, 40, 50, 60, 70, 80]
+
+<span class="c">// CPU: satu per satu, urutan</span>
+<span class="kw">for</span> (i = 0; i &lt; 8; i++)
+    C[i] = A[i] + B[i];
+
+<span class="c">// Hasil:</span>
+C = [11, 22, 33, 44, 55, 66, 77, 88]</pre>
+    </div>
+
+    <div class="vis-section">
+      <div class="vis-label">Perbandingan eksekusi</div>
+      <div class="vis-row">
+        <div class="box box-cpu">CPU</div>
+        <div class="arrow">→</div>
+        <div class="box box-gray">i=0</div>
+        <div class="arrow">→</div>
+        <div class="box box-gray">i=1</div>
+        <div class="arrow">→</div>
+        <div class="box box-gray">i=2</div>
+        <div class="arrow">→</div>
+        <div class="box box-gray">i=3 ...</div>
+      </div>
+      <div class="vis-row">
+        <div class="box box-gpu">GPU</div>
+        <div class="arrow">→</div>
+        <div class="box box-gpu">i=0</div>
+        <div class="box box-gpu">i=1</div>
+        <div class="box box-gpu">i=2</div>
+        <div class="box box-gpu">i=3</div>
+        <div class="box box-gpu">i=4</div>
+        <div class="box box-gpu">i=5</div>
+        <div class="box box-gpu">i=6</div>
+        <div class="box box-gpu">i=7</div>
+      </div>
+    </div>
+
+    <div class="analogy">
+      <div class="analogy-text">Bayangkan GPU sebagai <strong style="color:var(--text)">pabrik dengan ribuan pekerja</strong> di mana setiap pekerja menangani satu elemen array secara bersamaan, bukan antri mengerjakan satu per satu.</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-next" onclick="goStep(1)">Lanjut: Kernel →</button>
+      <span class="step-counter">1 / 8</span>
+    </div>
+  </div>
+
+  <!-- PANEL 1: KERNEL -->
+  <div class="panel" id="p1">
+    <div class="panel-header">
+      <div class="step-number">2</div>
+      <div class="panel-header-text">
+        <div class="label">Langkah 2 dari 8</div>
+        <h2>Kernel</h2>
+      </div>
+    </div>
+
+    <p class="desc">Kernel adalah fungsi yang dieksekusi oleh <strong style="color:var(--text)">setiap thread GPU secara paralel</strong>. Ditulis mirip bahasa C, tapi ada keyword khusus OpenCL.</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div>
+        <span class="code-filename">kernel.cl</span>
+      </div>
+      <pre><span class="kw">__kernel</span> <span class="ty">void</span> <span class="fn">vector_add</span>(<span class="kw">__global</span> <span class="ty">const float</span>* A,
+                    <span class="kw">__global</span> <span class="ty">const float</span>* B,
+                    <span class="kw">__global</span>       <span class="ty">float</span>* C,
+                    <span class="ty">const int</span> n)
+{
+    <span class="ty">int</span> i = <span class="fn">get_global_id</span>(<span class="nm">0</span>); <span class="c">// "saya thread nomor berapa?"</span>
+
+    <span class="kw">if</span> (i &lt; n)
+        C[i] = A[i] + B[i]; <span class="c">// tiap thread urus 1 elemen saja</span>
+}</pre>
+    </div>
+
+    <div class="note">
+      <strong>Tiga keyword kunci di sini:</strong>
+      <code style="font-family:var(--font-mono);color:var(--accent2)">__kernel</code> → tanda bahwa ini adalah entry point GPU<br>
+      <code style="font-family:var(--font-mono);color:var(--accent2)">__global</code> → pointer ke memori utama GPU (bisa diakses semua thread)<br>
+      <code style="font-family:var(--font-mono);color:var(--accent2)">get_global_id(0)</code> → tiap thread dapat ID unik: 0, 1, 2, 3, ...
+    </div>
+
+    <div class="analogy">
+      <div class="analogy-text">Setiap pekerja pabrik memanggil <code style="font-family:var(--font-mono)">get_global_id(0)</code> untuk tahu "saya pekerja nomor berapa?" — lalu mengerjakan elemen ke-N sesuai nomornya sendiri.</div>
+    </div>
+
+    <div class="warn">
+      <strong>Penting:</strong> Kernel ini disimpan sebagai string di dalam kode C, lalu dikompilasi saat program berjalan (runtime) oleh driver GPU bukan oleh GCC/Clang saat compile biasa.
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-prev" onclick="goStep(0)">← Kembali</button>
+      <button class="btn-next" onclick="goStep(2)">Lanjut: Platform & Device →</button>
+      <span class="step-counter">2 / 8</span>
+    </div>
+  </div>
+
+  <!-- PANEL 2: PLATFORM & DEVICE -->
+  <div class="panel" id="p2">
+    <div class="panel-header">
+      <div class="step-number">3</div>
+      <div class="panel-header-text">
+        <div class="label">Langkah 3 dari 8</div>
+        <h2>Platform dan Device</h2>
+      </div>
+    </div>
+
+    <p class="desc">Sebelum apapun bisa berjalan, OpenCL perlu tahu: <strong style="color:var(--text)">platform apa</strong> (NVIDIA? AMD? Intel?) dan <strong style="color:var(--text)">device mana</strong> yang akan dipakai.</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div>
+        <span class="code-filename">main.c — langkah 1</span>
+      </div>
+      <pre><span class="c">// 1. Cari platform (NVIDIA / AMD / Intel, dll)</span>
+<span class="ty">cl_platform_id</span> platform;
+<span class="fn">clGetPlatformIDs</span>(<span class="nm">1</span>, &platform, NULL);
+
+<span class="c">// 2. Cari GPU di platform tersebut</span>
+<span class="ty">cl_device_id</span> device;
+<span class="ty">cl_int</span> err = <span class="fn">clGetDeviceIDs</span>(platform,
+                  CL_DEVICE_TYPE_GPU, <span class="c">// minta GPU</span>
+                  <span class="nm">1</span>,                  <span class="c">// ambil 1 device</span>
+                  &device, NULL);
+
+<span class="c">// Jika tidak ada GPU, fallback ke CPU:</span>
+<span class="kw">if</span> (err != CL_SUCCESS)
+    <span class="fn">clGetDeviceIDs</span>(platform, CL_DEVICE_TYPE_CPU,
+                   <span class="nm">1</span>, &device, NULL);</pre>
+    </div>
+
+    <div class="vis-section">
+      <div class="vis-label">Hirarki pencarian device</div>
+      <div class="vis-row">
+        <div class="box box-cpu">Komputer</div>
+        <div class="arrow">→</div>
+        <div class="box box-gpu">Platform (NVIDIA)</div>
+        <div class="arrow">→</div>
+        <div class="box box-gpu">Device (RTX 4060)</div>
+      </div>
+    </div>
+
+    <div class="note">
+      <strong>Tidak punya GPU?</strong>
+      OpenCL tetap bisa jalan di CPU menggunakan <code style="font-family:var(--font-mono)">CL_DEVICE_TYPE_CPU</code>. Hasilnya sama, hanya lebih lambat karena CPU punya jauh lebih sedikit core dibanding GPU.
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-prev" onclick="goStep(1)">← Kembali</button>
+      <button class="btn-next" onclick="goStep(3)">Lanjut: Context & Queue →</button>
+      <span class="step-counter">3 / 8</span>
+    </div>
+  </div>
+
+  <!-- PANEL 3: CONTEXT & QUEUE -->
+  <div class="panel" id="p3">
+    <div class="panel-header">
+      <div class="step-number">4</div>
+      <div class="panel-header-text">
+        <div class="label">Langkah 4 dari 8</div>
+        <h2>Context dan Queue</h2>
+      </div>
+    </div>
+
+    <p class="desc">Dua infrastruktur wajib sebelum GPU bisa bekerja: <strong style="color:var(--text)">context</strong> sebagai wadah resource, dan <strong style="color:var(--text)">command queue</strong> sebagai jalur pengiriman perintah.</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div>
+        <span class="code-filename">main.c — langkah 2</span>
+      </div>
+      <pre><span class="c">// Context = wadah semua resource OpenCL</span>
+<span class="ty">cl_context</span> ctx = <span class="fn">clCreateContext</span>(
+    NULL, <span class="nm">1</span>, &device, NULL, NULL, NULL);
+
+<span class="c">// Command queue = jalur perintah CPU → GPU</span>
+<span class="ty">cl_command_queue</span> queue = <span class="fn">clCreateCommandQueue</span>(
+    ctx, device, <span class="nm">0</span>, NULL);</pre>
+    </div>
+
+    <div class="vis-section">
+      <div class="vis-label">Alur perintah</div>
+      <div class="vis-row">
+        <div class="box box-cpu">CPU kirim perintah</div>
+        <div class="arrow">→</div>
+        <div class="box box-gray">Queue (antrian FIFO)</div>
+        <div class="arrow">→</div>
+        <div class="box box-gpu">GPU eksekusi</div>
+      </div>
+    </div>
+
+    <div class="analogy">
+      <div class="analogy-text">
+        <strong style="color:var(--text)">Context</strong> = gedung kantor tempat semua resource (buffer, kernel, program) disimpan.<br><br>
+        <strong style="color:var(--text)">Queue</strong> = meja resepsionis yang menerima perintah dari CPU dan meneruskan ke GPU secara berurutan.
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-prev" onclick="goStep(2)">← Kembali</button>
+      <button class="btn-next" onclick="goStep(4)">Lanjut: Buffer →</button>
+      <span class="step-counter">4 / 8</span>
+    </div>
+  </div>
+
+  <!-- PANEL 4: BUFFER -->
+  <div class="panel" id="p4">
+    <div class="panel-header">
+      <div class="step-number">5</div>
+      <div class="panel-header-text">
+        <div class="label">Langkah 5 dari 8</div>
+        <h2>Buffer</h2>
+      </div>
+    </div>
+
+    <p class="desc">GPU punya memori sendiri (VRAM) yang terpisah dari RAM komputer. Data <strong style="color:var(--text)">harus dicopy dulu ke memori GPU</strong> sebelum kernel bisa mengaksesnya.</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div>
+        <span class="code-filename">main.c — langkah 3</span>
+      </div>
+      <pre><span class="ty">int</span> n = <span class="nm">8</span>;
+<span class="ty">size_t</span> bytes = n * <span class="kw">sizeof</span>(<span class="ty">float</span>); <span class="c">// 8 × 4 = 32 byte</span>
+
+<span class="c">// Buffer A di GPU — langsung copy dari RAM</span>
+<span class="ty">cl_mem</span> dA = <span class="fn">clCreateBuffer</span>(ctx,
+    CL_MEM_READ_ONLY | CL_MEM_COPY_HOST_PTR,
+    bytes, A, NULL); <span class="c">// A = array di RAM</span>
+
+<span class="c">// Buffer B di GPU — langsung copy dari RAM</span>
+<span class="ty">cl_mem</span> dB = <span class="fn">clCreateBuffer</span>(ctx,
+    CL_MEM_READ_ONLY | CL_MEM_COPY_HOST_PTR,
+    bytes, B, NULL);
+
+<span class="c">// Buffer C = kosong dulu (tempat hasil)</span>
+<span class="ty">cl_mem</span> dC = <span class="fn">clCreateBuffer</span>(ctx,
+    CL_MEM_WRITE_ONLY,
+    bytes, NULL, NULL);</pre>
+    </div>
+
+    <div class="vis-section">
+      <div class="vis-label">Transfer data CPU ↔ GPU</div>
+      <div class="vis-row">
+        <div class="box box-cpu">RAM: A=[1,2,3,4,5,6,7,8]</div>
+        <div class="arrow">→ copy →</div>
+        <div class="box box-gpu">VRAM: dA</div>
+      </div>
+      <div class="vis-row">
+        <div class="box box-cpu">RAM: B=[10,20,...,80]</div>
+        <div class="arrow">→ copy →</div>
+        <div class="box box-gpu">VRAM: dB</div>
+      </div>
+      <div class="vis-row">
+        <div class="box box-cpu">RAM: C (kosong, siap terima)</div>
+        <div class="arrow arrow-green">← baca nanti ←</div>
+        <div class="box box-gpu">VRAM: dC</div>
+      </div>
+    </div>
+
+    <div class="note">
+      <strong>Awalan "d" pada dA, dB, dC</strong> adalah konvensi untuk menandai ini adalah pointer ke memori <em>device</em> (GPU), bukan memori host (CPU). Bukan keharusan, tapi memudahkan pembacaan kode.
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-prev" onclick="goStep(3)">← Kembali</button>
+      <button class="btn-next" onclick="goStep(5)">Lanjut: Kompilasi Kernel →</button>
+      <span class="step-counter">5 / 8</span>
+    </div>
+  </div>
+
+  <!-- PANEL 5: KOMPILASI -->
+  <div class="panel" id="p5">
+    <div class="panel-header">
+      <div class="step-number">6</div>
+      <div class="panel-header-text">
+        <div class="label">Langkah 6 dari 8</div>
+        <h2>Kompilasi kernel saat runtime</h2>
+      </div>
+    </div>
+
+    <p class="desc">Berbeda dengan kode C biasa, kernel OpenCL dikompilasi <strong style="color:var(--text)">saat program berjalan</strong>, driver GPU yang mengkompilasi dan menyesuaikan arsitektur device yang aktif.</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div>
+        <span class="code-filename">main.c — langkah 4</span>
+      </div>
+      <pre><span class="c">// Buat program dari source string kernel</span>
+<span class="ty">cl_program</span> prog = <span class="fn">clCreateProgramWithSource</span>(
+    ctx, <span class="nm">1</span>, &kernel_src, NULL, NULL);
+
+<span class="c">// Kompilasi untuk device ini</span>
+<span class="fn">clBuildProgram</span>(prog, <span class="nm">1</span>, &device, NULL, NULL, NULL);
+
+<span class="c">// Ambil fungsi "vector_add" dari program</span>
+<span class="ty">cl_kernel</span> kernel = <span class="fn">clCreateKernel</span>(prog, <span class="st">"vector_add"</span>, NULL);
+
+<span class="c">// Set argumen kernel: A, B, C, n</span>
+<span class="fn">clSetKernelArg</span>(kernel, <span class="nm">0</span>, <span class="kw">sizeof</span>(<span class="ty">cl_mem</span>), &dA);
+<span class="fn">clSetKernelArg</span>(kernel, <span class="nm">1</span>, <span class="kw">sizeof</span>(<span class="ty">cl_mem</span>), &dB);
+<span class="fn">clSetKernelArg</span>(kernel, <span class="nm">2</span>, <span class="kw">sizeof</span>(<span class="ty">cl_mem</span>), &dC);
+<span class="fn">clSetKernelArg</span>(kernel, <span class="nm">3</span>, <span class="kw">sizeof</span>(<span class="ty">int</span>),    &n);</pre>
+    </div>
+
+    <div class="warn">
+      <strong>Urutan argumen harus persis sama!</strong> Index 0=A, 1=B, 2=C, 3=n harus cocok dengan urutan parameter di fungsi kernel. Kalau terbalik, hasilnya akan salah tanpa error yang jelas.
+    </div>
+
+    <div class="note">
+      <strong>Kenapa dikompilasi saat runtime?</strong>
+      Supaya satu kode sumber kernel bisa berjalan di GPU NVIDIA, AMD, atau Intel — masing-masing driver mengkompilasi ke instruksi hardware yang sesuai secara otomatis.
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-prev" onclick="goStep(4)">← Kembali</button>
+      <button class="btn-next" onclick="goStep(6)">Lanjut: Jalankan! →</button>
+      <span class="step-counter">6 / 8</span>
+    </div>
+  </div>
+
+  <!-- PANEL 6: JALANKAN -->
+  <div class="panel" id="p6">
+    <div class="panel-header">
+      <div class="step-number">7</div>
+      <div class="panel-header-text">
+        <div class="label">Langkah 7 dari 8</div>
+        <h2>Jalankan kernel dan baca hasil</h2>
+      </div>
+    </div>
+
+    <p class="desc">GPU menjalankan <strong style="color:var(--text)">8 thread serentak</strong>, satu thread per elemen. Setelah selesai, hasilnya dibaca balik ke RAM.</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div>
+        <span class="code-filename">main.c — langkah 5</span>
+      </div>
+      <pre><span class="c">// Jalankan kernel dengan 8 thread</span>
+<span class="ty">size_t</span> global = <span class="nm">8</span>; <span class="c">// total thread = jumlah elemen</span>
+
+<span class="fn">clEnqueueNDRangeKernel</span>(queue, kernel,
+    <span class="nm">1</span>,      <span class="c">// 1 dimensi</span>
+    NULL,   <span class="c">// offset = 0</span>
+    &global,<span class="c">// total thread</span>
+    NULL,   <span class="c">// local size = otomatis</span>
+    <span class="nm">0</span>, NULL, NULL);
+
+<span class="c">// Tunggu GPU selesai, baca hasil ke RAM</span>
+<span class="ty">float</span> C[<span class="nm">8</span>];
+<span class="fn">clEnqueueReadBuffer</span>(queue, dC,
+    CL_TRUE, <span class="c">// blocking = tunggu sampai selesai</span>
+    <span class="nm">0</span>, bytes, C, <span class="nm">0</span>, NULL, NULL);
+
+<span class="c">// C = [11, 22, 33, 44, 55, 66, 77, 88] ✓</span></pre>
+    </div>
+
+    <div class="vis-section">
+      <div class="vis-label">8 thread berjalan serentak di GPU</div>
+      <div class="thread-grid">
+        <div class="thread-cell"><div class="thread-id">thread 0</div>1 + 10 =<div class="thread-result">11</div></div>
+        <div class="thread-cell"><div class="thread-id">thread 1</div>2 + 20 =<div class="thread-result">22</div></div>
+        <div class="thread-cell"><div class="thread-id">thread 2</div>3 + 30 =<div class="thread-result">33</div></div>
+        <div class="thread-cell"><div class="thread-id">thread 3</div>4 + 40 =<div class="thread-result">44</div></div>
+        <div class="thread-cell"><div class="thread-id">thread 4</div>5 + 50 =<div class="thread-result">55</div></div>
+        <div class="thread-cell"><div class="thread-id">thread 5</div>6 + 60 =<div class="thread-result">66</div></div>
+        <div class="thread-cell"><div class="thread-id">thread 6</div>7 + 70 =<div class="thread-result">77</div></div>
+        <div class="thread-cell"><div class="thread-id">thread 7</div>8 + 80 =<div class="thread-result">88</div></div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-prev" onclick="goStep(5)">← Kembali</button>
+      <button class="btn-next" onclick="goStep(7)">Lihat Kode Lengkap →</button>
+      <span class="step-counter">7 / 8</span>
+    </div>
+  </div>
+
+  <!-- PANEL 7: KODE LENGKAP -->
+  <div class="panel" id="p7">
+    <div class="panel-header">
+      <div class="step-number">8</div>
+      <div class="panel-header-text">
+        <div class="label">Langkah 8 dari 8</div>
+        <h2>Kode lengkap</h2>
+      </div>
+    </div>
+
+    <p class="desc">Semua langkah digabung menjadi program utuh yang bisa langsung dikompilasi dengan <p><code style="font-family:var(--font-mono);color:var(--teal)">gcc -I. C:\Windows\System32\OpenCL.dll -o simple simple.c</code>.</p> </p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div>
+        <span class="code-filename">main.c — program lengkap</span>
+      </div>
+      <pre><span class="c">// ─── KERNEL (disimpan sebagai string) ───</span>
+<span class="kw">const char</span>* kernel_src =
+  <span class="st">"__kernel void vector_add("</span>
+  <span class="st">"  __global const float* A,"</span>
+  <span class="st">"  __global const float* B,"</span>
+  <span class="st">"  __global float* C, int n) {"</span>
+  <span class="st">"  int i = get_global_id(0);"</span>
+  <span class="st">"  if (i &lt; n) C[i] = A[i] + B[i];"</span>
+  <span class="st">"}"</span>;
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+  <span class="ty">float</span> A[<span class="nm">8</span>] = {<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>,<span class="nm">4</span>,<span class="nm">5</span>,<span class="nm">6</span>,<span class="nm">7</span>,<span class="nm">8</span>};
+  <span class="ty">float</span> B[<span class="nm">8</span>] = {<span class="nm">10</span>,<span class="nm">20</span>,<span class="nm">30</span>,<span class="nm">40</span>,<span class="nm">50</span>,<span class="nm">60</span>,<span class="nm">70</span>,<span class="nm">80</span>};
+  <span class="ty">float</span> C[<span class="nm">8</span>];
+  <span class="ty">int</span>   n = <span class="nm">8</span>;
+  <span class="ty">size_t</span> bytes = n * <span class="kw">sizeof</span>(<span class="ty">float</span>);
+
+  <span class="c">// ─── 1. Platform & Device ───</span>
+  <span class="ty">cl_platform_id</span> plt;
+  <span class="fn">clGetPlatformIDs</span>(<span class="nm">1</span>, &plt, NULL);
+  <span class="ty">cl_device_id</span> dev;
+  <span class="fn">clGetDeviceIDs</span>(plt, CL_DEVICE_TYPE_GPU, <span class="nm">1</span>, &dev, NULL);
+
+  <span class="c">// ─── 2. Context & Queue ───</span>
+  <span class="ty">cl_context</span>       ctx   = <span class="fn">clCreateContext</span>(NULL,<span class="nm">1</span>,&dev,NULL,NULL,NULL);
+  <span class="ty">cl_command_queue</span> queue = <span class="fn">clCreateCommandQueue</span>(ctx,dev,<span class="nm">0</span>,NULL);
+
+  <span class="c">// ─── 3. Buffer ───</span>
+  <span class="ty">cl_mem</span> dA = <span class="fn">clCreateBuffer</span>(ctx,CL_MEM_READ_ONLY|CL_MEM_COPY_HOST_PTR,bytes,A,NULL);
+  <span class="ty">cl_mem</span> dB = <span class="fn">clCreateBuffer</span>(ctx,CL_MEM_READ_ONLY|CL_MEM_COPY_HOST_PTR,bytes,B,NULL);
+  <span class="ty">cl_mem</span> dC = <span class="fn">clCreateBuffer</span>(ctx,CL_MEM_WRITE_ONLY,bytes,NULL,NULL);
+
+  <span class="c">// ─── 4. Kompilasi kernel ───</span>
+  <span class="ty">cl_program</span> prog = <span class="fn">clCreateProgramWithSource</span>(ctx,<span class="nm">1</span>,&kernel_src,NULL,NULL);
+  <span class="fn">clBuildProgram</span>(prog,<span class="nm">1</span>,&dev,NULL,NULL,NULL);
+  <span class="ty">cl_kernel</span> ker = <span class="fn">clCreateKernel</span>(prog,<span class="st">"vector_add"</span>,NULL);
+  <span class="fn">clSetKernelArg</span>(ker,<span class="nm">0</span>,<span class="kw">sizeof</span>(<span class="ty">cl_mem</span>),&dA);
+  <span class="fn">clSetKernelArg</span>(ker,<span class="nm">1</span>,<span class="kw">sizeof</span>(<span class="ty">cl_mem</span>),&dB);
+  <span class="fn">clSetKernelArg</span>(ker,<span class="nm">2</span>,<span class="kw">sizeof</span>(<span class="ty">cl_mem</span>),&dC);
+  <span class="fn">clSetKernelArg</span>(ker,<span class="nm">3</span>,<span class="kw">sizeof</span>(<span class="ty">int</span>),&n);
+
+  <span class="c">// ─── 5. Jalankan & baca hasil ───</span>
+  <span class="ty">size_t</span> global = n;
+  <span class="fn">clEnqueueNDRangeKernel</span>(queue,ker,<span class="nm">1</span>,NULL,&global,NULL,<span class="nm">0</span>,NULL,NULL);
+  <span class="fn">clEnqueueReadBuffer</span>(queue,dC,CL_TRUE,<span class="nm">0</span>,bytes,C,<span class="nm">0</span>,NULL,NULL);
+
+  <span class="c">// ─── 6. Cleanup ───</span>
+  <span class="fn">clReleaseMemObject</span>(dA); <span class="fn">clReleaseMemObject</span>(dB); <span class="fn">clReleaseMemObject</span>(dC);
+  <span class="fn">clReleaseKernel</span>(ker);   <span class="fn">clReleaseProgram</span>(prog);
+  <span class="fn">clReleaseCommandQueue</span>(queue); <span class="fn">clReleaseContext</span>(ctx);
+  <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+    </div>
+
+    <div class="note">
+      <strong>Pola ini selalu sama untuk program OpenCL apapun:</strong>
+      Platform → Device → Context → Queue → Buffer → Build → Kernel Args → Enqueue → Read → Release
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-prev" onclick="goStep(6)">← Kembali</button>
+      <button class="btn-next" onclick="goStep(0)">↺ Mulai Ulang</button>
+      <span class="step-counter">8 / 8</span>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+  </div>
+
+</div>
+
+<script>
+  let cur = 0;
+  const total = 8;
+
+  const pipeLabels = [
+    'Konsep','Kernel','Platform','Context',
+    'Buffer','Build','Eksekusi','Lengkap'
+  ];
+
+  function goStep(n) {
+    document.querySelectorAll('.panel').forEach((p, i) =>
+      p.classList.toggle('active', i === n));
+    document.querySelectorAll('.step-btn').forEach((b, i) =>
+      b.classList.toggle('active', i === n));
+
+    const pipeSteps = document.querySelectorAll('.pipe-step');
+    pipeSteps.forEach((s, i) =>
+      s.classList.toggle('active-pipe', i === n));
+
+    document.getElementById('progress').style.width =
+      ((n + 1) / total * 100) + '%';
+
+    cur = n;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>

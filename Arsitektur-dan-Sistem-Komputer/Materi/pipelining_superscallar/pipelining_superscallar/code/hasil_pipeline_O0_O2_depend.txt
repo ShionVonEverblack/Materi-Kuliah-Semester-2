@@ -1,0 +1,26 @@
+hitung:
+	pushq   %rbp          ; simpan nilai rbp lama ke stack (wajib sebelum ubah rbp)
+	movq    %rsp, %rbp    ; rbp = rsp  →  tandai posisi awal frame ini
+	subq    $16, %rsp     ; rsp = rsp - 16  →  buat ruang 16 byte untuk variabel lokal
+        movl %ecx, 16(%rbp)   →  int a = <parameter 1>
+	movl %edx, 24(%rbp)   →  int b = <parameter 2>
+	movl %r8d, 32(%rbp)   →  int c = <parameter 3>
+        movl 16(%rbp), %edx   →  (ambil a)
+	movl 24(%rbp), %eax   →  (ambil b)
+        addl %edx, %eax       →  int x = a + b
+	movl %eax, -4(%rbp)   →  (simpan x)
+	movl -4(%rbp), %edx   →  (ambil x)
+	movl 32(%rbp), %eax   →  (ambil c)
+	addl %edx, %eax       →  int y = x + c
+	movl %eax, -8(%rbp)   →  (simpan y)
+	movl -8(%rbp), %eax   →  (siapkan return)
+        addq    $16, %rsp
+        popq    %rbp
+        ret
+
+
+
+hitung:
+        addl    %edx, %ecx
+        leal    (%rcx,%r8), %eax
+        ret

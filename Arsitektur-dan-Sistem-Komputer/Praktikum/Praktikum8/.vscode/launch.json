@@ -1,0 +1,24 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "C/C++ Runner: Debug Session",
+      "type": "cppdbg",
+      "request": "launch",
+      "args": [],
+      "stopAtEntry": false,
+      "externalConsole": true,
+      "cwd": "c:/Users/Hype/OneDrive/Desktop/Kuliah/Semester2/Arsitektur-dan-Sistem-Komputer/Praktikum/Praktikum8",
+      "program": "c:/Users/Hype/OneDrive/Desktop/Kuliah/Semester2/Arsitektur-dan-Sistem-Komputer/Praktikum/Praktikum8/build/Debug/outDebug",
+      "MIMode": "gdb",
+      "miDebuggerPath": "gdb",
+      "setupCommands": [
+        {
+          "description": "Enable pretty-printing for gdb",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        }
+      ]
+    }
+  ]
+}

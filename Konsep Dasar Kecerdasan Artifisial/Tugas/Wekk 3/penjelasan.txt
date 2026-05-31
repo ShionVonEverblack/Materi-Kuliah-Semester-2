@@ -1,0 +1,46 @@
+======================================================================
+PENJELASAN KODE: A* SEARCH PADA PETA ROMANIA
+======================================================================
+
+1) TUJUAN PROGRAM
+- Mencari rute dengan biaya paling kecil dari kota awal ke kota tujuan.
+- Pada kode kamu: dari Arad ke Bucharest.
+
+2) BAGIAN DATA
+- graph  : berisi tetangga setiap kota + jarak jalan sebenarnya.
+- h      : heuristic, yaitu perkiraan jarak garis lurus ke Bucharest.
+
+3) IDE ALGORITMA A*
+- A* memilih kota berdasarkan nilai f(n) terkecil.
+- Rumus: f(n) = g(n) + h(n)
+  g(n): biaya nyata dari start ke kota n
+  h(n): perkiraan biaya dari n ke goal
+
+4) STRUKTUR PENTING DI FUNGSI astar()
+- open_heap : antrean prioritas (min-heap) berisi kandidat kota.
+- g_cost    : menyimpan biaya terbaik sementara ke tiap kota.
+- parent    : menyimpan asal kota untuk membentuk jalur akhir.
+
+5) ALUR EKSEKUSI
+1. Mulai dari start: g_cost[start] = 0.
+2. Masukkan start ke heap dengan prioritas f = h(start).
+3. Ulangi selama heap tidak kosong:
+   - Ambil kota dengan f terkecil.
+   - Jika kota itu goal, berhenti lalu rekonstruksi path.
+   - Jika bukan, cek semua tetangganya.
+   - Hitung tentative_g = g_cost[current] + jarak(current, tetangga).
+   - Jika lebih baik, update g_cost, parent, dan masukkan ke heap.
+4. Jika goal ditemukan, return path dan total cost.
+
+6) HASIL DARI KODE KAMU
+- Path: ['Arad', 'Sibiu', 'Rimnicu Vilcea', 'Pitesti', 'Bucharest']
+- Cost: 418
+
+7) CATATAN HEURISTIC
+- Nilai heuristic di kode kamu adalah data referensi (hardcoded).
+- Contoh h(Arad)=366 artinya estimasi jarak Arad ke Bucharest.
+- Nilai ini membantu A* lebih cepat menuju goal.
+
+======================================================================
+Selesai.
+======================================================================

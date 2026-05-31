@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="18.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="C:\Users\Hype\OneDrive\Desktop\Kuliah\Semester2\Arsitektur-dan-Sistem-Komputer\Praktikum\Praktikum6\main.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\Hype\OneDrive\Desktop\Kuliah\Semester2\Arsitektur-dan-Sistem-Komputer\Praktikum\Praktikum6\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{A83F82EC-EE08-3102-AA5A-CBB738204660}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,163 @@
+
+<style>
+* { box-sizing: border-box; }
+</style>
+
+<h2 class="sr-only">Simulasi timing diagram pipeline — lihat bagaimana instruksi mengalir melalui 5 stage</h2>
+
+<div style="margin-bottom:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+  <label style="font-size:13px;color:var(--color-text-secondary);">Jumlah instruksi</label>
+  <input type="range" min="1" max="8" value="5" step="1" id="nInstr" oninput="render()">
+  <span id="nOut" style="font-size:13px;font-weight:500;min-width:16px;">5</span>
+  <label style="font-size:13px;color:var(--color-text-secondary);margin-left:12px;">Stall cycles</label>
+  <input type="range" min="0" max="6" value="0" step="1" id="nStall" oninput="render()">
+  <span id="sOut" style="font-size:13px;font-weight:500;min-width:16px;">0</span>
+</div>
+
+<div style="overflow-x:auto;">
+  <canvas id="cvs" height="300" style="width:100%;display:block;"></canvas>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;">
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px;text-align:center;">
+    <div style="font-size:12px;color:var(--color-text-secondary);">Total clock cycles</div>
+    <div id="statCycles" style="font-size:22px;font-weight:500;color:var(--color-text-primary);">9</div>
+  </div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px;text-align:center;">
+    <div style="font-size:12px;color:var(--color-text-secondary);">CPI aktual</div>
+    <div id="statCPI" style="font-size:22px;font-weight:500;color:var(--color-text-primary);">1.0</div>
+  </div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px;text-align:center;">
+    <div style="font-size:12px;color:var(--color-text-secondary);">Tanpa pipeline</div>
+    <div id="statNP" style="font-size:22px;font-weight:500;color:var(--color-text-primary);">25</div>
+  </div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px;text-align:center;">
+    <div style="font-size:12px;color:var(--color-text-secondary);">Speedup</div>
+    <div id="statSU" style="font-size:22px;font-weight:500;color:#1D9E75;">2.8x</div>
+  </div>
+</div>
+
+<div style="margin-top:10px;font-size:12px;color:var(--color-text-secondary);">
+  Geser "stall cycles" ke kanan untuk mensimulasikan hazard. Perhatikan bagaimana stall (bubble) muncul di tengah pipeline dan CPI naik di atas 1.0.
+</div>
+
+<script>
+const STAGES = ['IF','ID','EX','MEM','WB'];
+const COLORS = {
+  IF:  {fill:'#B5D4F4', text:'#0C447C'},
+  ID:  {fill:'#9FE1CB', text:'#085041'},
+  EX:  {fill:'#FAC775', text:'#633806'},
+  MEM: {fill:'#F5C4B3', text:'#712B13'},
+  WB:  {fill:'#C0DD97', text:'#27500A'},
+  stall: {fill:'#D3D1C7', text:'#5F5E5A'},
+};
+const INSTRS = ['ADD R1,R2,R3','SUB R4,R1,R5','MUL R6,R7,R8','LW  R9,0(R1)','SW  R9,4(R1)','AND R2,R3,R4','OR  R5,R6,R7','XOR R8,R1,R2'];
+
+function render() {
+  const n = parseInt(document.getElementById('nInstr').value);
+  const stall = parseInt(document.getElementById('nStall').value);
+  document.getElementById('nOut').textContent = n;
+  document.getElementById('sOut').textContent = stall;
+
+  const cvs = document.getElementById('cvs');
+  const dpr = window.devicePixelRatio || 1;
+  const W = cvs.parentElement.clientWidth || 640;
+
+  const ROW = 36, LABEL = 130, CELL = Math.max(36, Math.floor((W - LABEL - 16) / (n + 4 + stall)));
+  const cols = n + 4 + stall;
+  const H = (n + 2) * ROW;
+  cvs.width  = W * dpr;
+  cvs.height = H * dpr;
+  cvs.style.height = H + 'px';
+  const ctx = cvs.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, W, H);
+
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const textPrimary   = dark ? '#c2c0b6' : '#1a1a18';
+  const textSecondary = dark ? '#888780' : '#888780';
+  const borderCol     = dark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)';
+
+  ctx.font = '11px "Anthropic Sans",sans-serif';
+
+  for (let c = 0; c < cols; c++) {
+    const x = LABEL + c * CELL;
+    ctx.fillStyle = textSecondary;
+    ctx.textAlign = 'center';
+    ctx.fillText('CC'+(c+1), x + CELL/2, ROW*0.6);
+  }
+
+  let totalCycles = 0;
+
+  for (let i = 0; i < n; i++) {
+    const y = (i + 1) * ROW;
+    ctx.fillStyle = textPrimary;
+    ctx.textAlign = 'left';
+    ctx.font = '11px "Anthropic Sans",sans-serif';
+    ctx.fillText(INSTRS[i], 4, y + ROW * 0.62);
+
+    for (let s = 0; s < 5; s++) {
+      let col = i + s;
+      if (s >= 2 && stall > 0 && i === 0) col += stall;
+
+      const stageKey = STAGES[s];
+      let isStall = false;
+
+      if (i === 0 && stall > 0 && s === 2) {
+        for (let st = 0; st < stall; st++) {
+          const sc = LABEL + (i + s + st) * CELL;
+          drawCell(ctx, sc, y, CELL, ROW, 'stall', 'stall', dark);
+        }
+        col = i + s + stall;
+      }
+
+      const x = LABEL + col * CELL;
+      drawCell(ctx, x, y, CELL, ROW, stageKey, stageKey, dark);
+
+      if (i === 0 && s === 4) totalCycles = col + 1;
+    }
+  }
+
+  if (totalCycles === 0) totalCycles = n + 4 + stall;
+
+  const cpi = ((totalCycles - 4) / n).toFixed(2);
+  const noP = n * 5;
+  const su = (noP / totalCycles).toFixed(1);
+  document.getElementById('statCycles').textContent = totalCycles;
+  document.getElementById('statCPI').textContent = cpi;
+  document.getElementById('statNP').textContent = noP;
+  document.getElementById('statSU').textContent = su + 'x';
+
+  const suNum = parseFloat(su);
+  document.getElementById('statSU').style.color = suNum >= 2 ? '#1D9E75' : suNum >= 1.5 ? '#BA7517' : '#A32D2D';
+}
+
+function drawCell(ctx, x, y, w, h, stage, label, dark) {
+  const c = COLORS[stage] || COLORS.stall;
+  const pad = 2;
+  ctx.fillStyle = c.fill;
+  roundRect(ctx, x+pad, y+pad, w-pad*2, h-pad*2, 4);
+  ctx.fill();
+  ctx.fillStyle = c.text;
+  ctx.textAlign = 'center';
+  ctx.font = label === 'stall' ? '10px "Anthropic Sans",sans-serif' : '11px "Anthropic Sans",sans-serif';
+  ctx.fillText(label === 'stall' ? '—' : label, x + w/2, y + h*0.62);
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y);
+  ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);
+  ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);
+  ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);
+  ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+}
+
+window.addEventListener('resize', render);
+render();
+</script>

@@ -1,0 +1,101 @@
+No;kode_produk;nama_produk;kategori;harga
+1;BRG1001;Beras 5kg;Sembako;72000
+2;BRG1002;Gula Pasir 1kg;Sembako;15000
+3;BRG1003;Tepung Terigu;Sembako;12000
+4;BRG1004;Garam Dapur;Sembako;4000
+5;BRG1005;Minyak Goreng 1L;Sembako;18000
+6;BRG1006;Minyak Goreng 2L;Sembako;35000
+7;BRG1007;Mie Instan;Sembako;3500
+8;BRG1008;Beras Premium 5kg;Sembako;80000
+9;BRG1009;Kecap Manis;Sembako;9000
+10;BRG1010;Saus Sambal;Sembako;8500
+11;MIN2001;Air Mineral 600ml;Minuman;5000
+12;MIN2002;Air Mineral 1.5L;Minuman;7000
+13;MIN2003;Jus Jeruk;Minuman;8000
+14;MIN2004;Jus Mangga;Minuman;9000
+15;MIN2005;Susu UHT;Minuman;9000
+16;MIN2006;Susu Coklat;Minuman;9500
+17;MIN2007;Minuman Isotonik;Minuman;7500
+18;MIN2008;Air Kelapa;Minuman;8500
+19;MIN2009;Teh Botol;Minuman;7000
+20;MIN2010;Soda Kaleng;Minuman;8500
+21;SNK3001;Keripik Kentang;Snack;12000
+22;SNK3002;Biskuit Coklat;Snack;10000
+23;SNK3003;Wafer Vanilla;Snack;11000
+24;SNK3004;Permen Mint;Snack;5000
+25;SNK3005;Coklat Batang;Snack;13000
+26;SNK3006;Kacang Panggang;Snack;14000
+27;SNK3007;Popcorn;Snack;12000
+28;SNK3008;Snack Jagung;Snack;9000
+29;SNK3009;Kerupuk Udang;Snack;8000
+30;SNK3010;Biskuit Keju;Snack;11000
+31;DRK4001;Kopi Sachet;Minuman;3000
+32;DRK4002;Kopi Hitam;Minuman;4000
+33;DRK4003;Kopi Botol;Minuman;10000
+34;DRK4004;Teh Celup;Minuman;6000
+35;DRK4005;Teh Hijau;Minuman;6500
+36;DRK4006;Teh Tarik;Minuman;7000
+37;DRK4007;Susu Kedelai;Minuman;8000
+38;DRK4008;Minuman Energi;Minuman;12000
+39;DRK4009;Coklat Panas;Minuman;10000
+40;DRK4010;Cappuccino;Minuman;12000
+41;BRG1101;Beras Medium 5kg;Sembako;70000
+42;BRG1102;Gula Merah;Sembako;12000
+43;BRG1103;Tepung Beras;Sembako;11000
+44;BRG1104;Garam Halus;Sembako;5000
+45;BRG1105;Minyak Jagung;Sembako;20000
+46;BRG1106;Margarin;Sembako;14000
+47;BRG1107;Mie Telur;Sembako;6000
+48;BRG1108;Beras Organik;Sembako;90000
+49;BRG1109;Saus Tomat;Sembako;8000
+50;BRG1110;Sambal Botol;Sembako;10000
+51;MIN2101;Air Mineral Gelas;Minuman;3000
+52;MIN2102;Jus Apel;Minuman;8500
+53;MIN2103;Jus Alpukat;Minuman;10000
+54;MIN2104;Susu Stroberi;Minuman;9500
+55;MIN2105;Susu Full Cream;Minuman;10000
+56;MIN2106;Minuman Lemon;Minuman;7500
+57;MIN2107;Air Soda;Minuman;8000
+58;MIN2108;Jus Nanas;Minuman;8500
+59;MIN2109;Teh Manis;Minuman;6000
+60;MIN2110;Kopi Susu;Minuman;11000
+61;SNK3101;Keripik Singkong;Snack;10000
+62;SNK3102;Biskuit Gandum;Snack;11000
+63;SNK3103;Wafer Coklat;Snack;12000
+64;SNK3104;Permen Buah;Snack;6000
+65;SNK3105;Coklat Isi;Snack;14000
+66;SNK3106;Kacang Atom;Snack;13000
+67;SNK3107;Popcorn Karamel;Snack;13000
+68;SNK3108;Snack Keju;Snack;9000
+69;SNK3109;Kerupuk Ikan;Snack;8000
+70;SNK3110;Biskuit Susu;Snack;11000
+71;DRK4101;Kopi Latte;Minuman;12000
+72;DRK4102;Kopi Espresso;Minuman;15000
+73;DRK4103;Kopi Americano;Minuman;13000
+74;DRK4104;Teh Herbal;Minuman;7000
+75;DRK4105;Teh Lemon;Minuman;7500
+76;DRK4106;Susu Almond;Minuman;12000
+77;DRK4107;Minuman Jahe;Minuman;8000
+78;DRK4108;Minuman Kurma;Minuman;10000
+79;DRK4109;Coklat Dingin;Minuman;11000
+80;DRK4110;Cappuccino Ice;Minuman;13000
+81;BRG1201;Beras Super;Sembako;85000
+82;BRG1202;Gula Organik;Sembako;18000
+83;BRG1203;Tepung Protein Tinggi;Sembako;13000
+84;BRG1204;Garam Himalaya;Sembako;15000
+85;BRG1205;Minyak Zaitun;Sembako;45000
+86;BRG1206;Mentega;Sembako;20000
+87;BRG1207;Mie Instan Pedas;Sembako;4000
+88;BRG1208;Beras Jepang;Sembako;95000
+89;BRG1209;Saus BBQ;Sembako;12000
+90;BRG1210;Sambal Extra Pedas;Sembako;11000
+91;MIN2201;Jus Mix Fruit;Minuman;10000
+92;MIN2202;Smoothie Berry;Minuman;15000
+93;MIN2203;Milkshake Coklat;Minuman;14000
+94;MIN2204;Milkshake Vanilla;Minuman;14000
+95;MIN2205;Susu Protein;Minuman;18000
+96;MIN2206;Minuman Detox;Minuman;16000
+97;MIN2207;Air Infused Lemon;Minuman;12000
+98;MIN2208;Jus Semangka;Minuman;9000
+99;MIN2209;Teh Tarik Dingin;Minuman;11000
+100;MIN2210;Kopi Gula Aren;Minuman;15000

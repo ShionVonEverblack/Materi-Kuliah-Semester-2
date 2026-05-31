@@ -1,0 +1,40 @@
+nama_barang,kategori,harga,stok,batas_minimum_stok,hari_tidak_terjual
+Chitato Sapi Panggang,Makanan,12000,18,5,2
+Lays Rumput Laut,Makanan,11000,20,5,4
+Qtela Singkong Balado,Makanan,9000,16,4,8
+Taro Net,Makanan,7000,22,6,1
+Cheetos Jagung Bakar,Makanan,8000,17,5,9
+Beng-Beng,Makanan,3500,25,8,0
+SilverQueen Mini,Makanan,5000,14,5,3
+Roma Kelapa,Makanan,6500,19,6,10
+Oreo Vanilla,Makanan,8000,12,4,2
+Good Time Mini,Makanan,9000,10,4,6
+Tic Tac Pedas,Makanan,4000,24,8,12
+Wafer Tango,Makanan,5000,21,6,3
+Nabati Coklat,Makanan,2500,30,10,0
+Roti Coklat Mini,Makanan,6000,11,4,5
+Roti Keju Mini,Makanan,6000,9,4,7
+Biskuit Marie Susu,Makanan,7000,13,5,11
+Pilus Garuda,Makanan,3500,26,8,2
+Kacang Atom,Makanan,4500,15,5,13
+Permen Yupi,Makanan,2000,35,12,0
+Teh Kotak,Minuman,5000,8,3,1
+Aqua Gelas,Minuman,1000,40,15,0
+Aqua Botol 600ml,Minuman,3000,14,5,2
+Le Minerale 600ml,Minuman,3000,13,5,4
+Pocari Sweat,Minuman,7000,7,3,6
+Mizone Lychee Lemon,Minuman,6000,16,5,2
+Ultra Milk Coklat,Minuman,6500,9,4,8
+Ultra Milk Stroberi,Minuman,6500,6,4,9
+Susu Dancow Kotak,Minuman,5500,11,4,5
+Yakult,Minuman,3000,4,6,1
+Jus Jeruk Cup,Minuman,4000,10,4,3
+Jus Jambu Cup,Minuman,4000,12,4,4
+Teh Pucuk,Minuman,4000,17,5,2
+Floridina Orange,Minuman,3500,19,6,7
+Fanta Strawberry,Minuman,5000,5,3,10
+Sprite Mini,Minuman,5000,4,3,11
+Coca Cola Mini,Minuman,5000,6,3,12
+Ale-Ale Stroberi,Minuman,1000,32,10,0
+Ale-Ale Anggur,Minuman,1000,29,10,1
+Biskuat,Makanan,3000,14,5,1

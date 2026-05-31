@@ -1,0 +1,6 @@
+WINDOWS OS
+Pastikan terdapat file OpenCL.dll pada direktori:
+C:\Windows\System32
+
+Jalankan perintah berikut pada cmd
+gcc -I. C:\Windows\System32\OpenCL.dll -fopenmp -o nama_file nama_file.c

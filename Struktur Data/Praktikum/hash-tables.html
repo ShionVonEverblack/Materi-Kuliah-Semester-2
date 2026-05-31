@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hash Tables — Modul Praktikum DS 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f14;
+  --bg2: #131620;
+  --bg3: #1a1e2b;
+  --bg4: #1f2435;
+  --surface: #242840;
+  --surface2: #2d3251;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #e8eaf0;
+  --text2: #9097b0;
+  --text3: #5c6380;
+  --accent: #5b8af5;
+  --accent2: #7ba4ff;
+  --accent-dim: rgba(91,138,245,0.15);
+  --accent-glow: rgba(91,138,245,0.08);
+  --green: #3ecf8e;
+  --green-dim: rgba(62,207,142,0.12);
+  --amber: #f0b429;
+  --amber-dim: rgba(240,180,41,0.12);
+  --red: #e05050;
+  --red-dim: rgba(224,80,80,0.12);
+  --purple: #a78bfa;
+  --purple-dim: rgba(167,139,250,0.12);
+  --teal: #38bdf8;
+  --teal-dim: rgba(56,189,248,0.12);
+  --serif: 'DM Serif Display', Georgia, serif;
+  --mono: 'DM Mono', 'Courier New', monospace;
+  --sans: 'DM Sans', system-ui, sans-serif;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  font-size: 15px;
+  overflow-x: hidden;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+
+/* ─── LAYOUT ─── */
+.page-wrap { display: flex; min-height: 100vh; }
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  width: 260px; min-width: 260px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  position: fixed; top: 0; left: 0; height: 100vh;
+  overflow-y: auto;
+  z-index: 100;
+  display: flex; flex-direction: column;
+}
+.sidebar-logo {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-logo .eyebrow {
+  font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--accent); font-weight: 500; margin-bottom: 6px;
+}
+.sidebar-logo h1 {
+  font-family: var(--serif);
+  font-size: 22px; font-weight: 400;
+  color: var(--text); line-height: 1.2;
+}
+.sidebar-logo .sub {
+  font-size: 12px; color: var(--text3); margin-top: 4px;
+}
+.sidebar-nav { padding: 16px 12px; flex: 1; }
+.nav-section-title {
+  font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--text3); font-weight: 500;
+  padding: 12px 12px 6px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; border-radius: 8px;
+  cursor: pointer; transition: all 0.18s;
+  font-size: 13.5px; color: var(--text2);
+  text-decoration: none; position: relative;
+  border: none; background: none; width: 100%;
+  text-align: left;
+}
+.nav-item:hover { background: var(--bg3); color: var(--text); }
+.nav-item.active { background: var(--accent-dim); color: var(--accent2); }
+.nav-item.active::before {
+  content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  width: 3px; height: 20px; background: var(--accent); border-radius: 0 3px 3px 0;
+}
+.nav-num {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--bg3); font-size: 10px; font-weight: 500;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text3); flex-shrink: 0;
+}
+.nav-item.active .nav-num { background: var(--accent-dim); color: var(--accent); }
+
+/* ─── MAIN ─── */
+.main { margin-left: 260px; flex: 1; }
+
+/* ─── HERO ─── */
+.hero {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 60px 64px 56px;
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute;
+  top: -120px; right: -120px;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(91,138,245,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero::after {
+  content: ''; position: absolute;
+  bottom: -80px; left: 200px;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(62,207,142,0.05) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-eyebrow {
+  font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--accent); font-weight: 500; margin-bottom: 16px;
+}
+.hero h2 {
+  font-family: var(--serif);
+  font-size: 48px; font-weight: 400; line-height: 1.1;
+  color: var(--text); margin-bottom: 20px;
+  position: relative; z-index: 1;
+}
+.hero h2 em { font-style: italic; color: var(--accent2); }
+.hero p {
+  max-width: 600px; color: var(--text2); font-size: 16px;
+  line-height: 1.8; position: relative; z-index: 1;
+}
+.hero-chips { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; position: relative; z-index: 1; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 999px;
+  font-size: 12px; font-weight: 500;
+  border: 1px solid var(--border2);
+  background: var(--bg3); color: var(--text2);
+}
+.chip.blue { background: var(--accent-dim); border-color: rgba(91,138,245,0.3); color: var(--accent2); }
+.chip.green { background: var(--green-dim); border-color: rgba(62,207,142,0.3); color: var(--green); }
+.chip.amber { background: var(--amber-dim); border-color: rgba(240,180,41,0.3); color: var(--amber); }
+
+/* ─── CONTENT SECTIONS ─── */
+.content-section {
+  padding: 56px 64px;
+  border-bottom: 1px solid var(--border);
+}
+.content-section:last-child { border-bottom: none; }
+.section-header { margin-bottom: 36px; }
+.section-eyebrow {
+  font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--accent); font-weight: 500; margin-bottom: 10px;
+}
+.section-title {
+  font-family: var(--serif);
+  font-size: 32px; font-weight: 400;
+  color: var(--text); line-height: 1.2;
+  margin-bottom: 12px;
+}
+.section-lead {
+  color: var(--text2); font-size: 15px; line-height: 1.8;
+  max-width: 680px;
+}
+
+/* ─── CARDS ─── */
+.card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  transition: border-color 0.2s;
+}
+.card:hover { border-color: var(--border2); }
+.card-title {
+  font-size: 13px; font-weight: 600; letter-spacing: 0.04em;
+  color: var(--text); margin-bottom: 8px;
+}
+.card-body { color: var(--text2); font-size: 14px; line-height: 1.8; }
+
+/* ─── GRID ─── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+/* ─── CODE ─── */
+.code-wrap {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.code-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 20px;
+  background: var(--bg2); border-bottom: 1px solid var(--border);
+}
+.code-lang {
+  font-size: 11px; font-weight: 500; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--accent);
+}
+.code-dots { display: flex; gap: 6px; }
+.code-dot { width: 10px; height: 10px; border-radius: 50%; }
+.code-dot:nth-child(1) { background: #ff5f56; }
+.code-dot:nth-child(2) { background: #ffbd2e; }
+.code-dot:nth-child(3) { background: #27c93f; }
+pre {
+  padding: 24px; overflow-x: auto;
+  font-family: var(--mono); font-size: 13.5px; line-height: 1.85;
+}
+.kw { color: var(--purple); }
+.fn { color: var(--accent2); }
+.cm { color: var(--text3); font-style: italic; }
+.st { color: var(--green); }
+.nm { color: var(--amber); }
+.op { color: var(--teal); }
+
+/* ─── CALLOUT ─── */
+.callout {
+  border-left: 3px solid;
+  padding: 16px 20px;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 14px; line-height: 1.8;
+  margin: 20px 0;
+}
+.callout.info { border-color: var(--accent); background: var(--accent-glow); color: var(--text2); }
+.callout.warn { border-color: var(--amber); background: var(--amber-dim); color: var(--text2); }
+.callout.success { border-color: var(--green); background: var(--green-dim); color: var(--text2); }
+.callout.danger { border-color: var(--red); background: var(--red-dim); color: var(--text2); }
+.callout strong { color: var(--text); }
+
+/* ─── TABLE ─── */
+.table-wrap { overflow-x: auto; border-radius: var(--radius-lg); border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+thead tr { background: var(--bg2); border-bottom: 1px solid var(--border2); }
+th { padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); }
+td { padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text2); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.02); color: var(--text); }
+.td-mono { font-family: var(--mono); font-size: 12.5px; color: var(--accent2); }
+.td-num { font-family: var(--mono); color: var(--amber); font-weight: 500; }
+.td-idx { font-family: var(--mono); color: var(--green); font-weight: 500; }
+
+/* ─── BADGE ─── */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px; border-radius: 999px;
+  font-size: 11px; font-weight: 500; font-family: var(--mono);
+}
+.badge.blue { background: var(--accent-dim); color: var(--accent2); }
+.badge.green { background: var(--green-dim); color: var(--green); }
+.badge.amber { background: var(--amber-dim); color: var(--amber); }
+.badge.red { background: var(--red-dim); color: var(--red); }
+.badge.purple { background: var(--purple-dim); color: var(--purple); }
+
+/* ─── DIVIDER ─── */
+.divider { height: 1px; background: var(--border); margin: 28px 0; }
+
+/* ─── INTERACTIVE ELEMENTS ─── */
+input[type=text] {
+  background: var(--bg); border: 1px solid var(--border2);
+  border-radius: var(--radius); padding: 10px 14px;
+  color: var(--text); font-family: var(--mono); font-size: 14px;
+  outline: none; transition: border-color 0.2s;
+  width: 100%;
+}
+input[type=text]:focus { border-color: var(--accent); }
+input[type=range] {
+  -webkit-appearance: none; appearance: none;
+  height: 4px; background: var(--surface); border-radius: 2px;
+  outline: none; cursor: pointer; width: 100%;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 16px; height: 16px;
+  border-radius: 50%; background: var(--accent);
+  cursor: pointer; transition: transform 0.15s;
+}
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 9px 18px; border-radius: var(--radius);
+  border: 1px solid var(--border2); background: var(--bg3);
+  color: var(--text); font-family: var(--sans); font-size: 13.5px; font-weight: 500;
+  cursor: pointer; transition: all 0.18s; white-space: nowrap;
+}
+button:hover { background: var(--surface); border-color: var(--accent); color: var(--accent2); }
+button.primary {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+}
+button.primary:hover { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+button.ghost { background: transparent; color: var(--text2); }
+button.ghost:hover { background: var(--bg3); color: var(--text); }
+
+/* ─── STEP MARKER ─── */
+.step-row { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 12px; }
+.step-dot {
+  width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+  background: var(--accent-dim); border: 1px solid rgba(91,138,245,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; color: var(--accent); margin-top: 2px;
+}
+.step-content { font-size: 14px; color: var(--text2); line-height: 1.7; padding-top: 3px; }
+.step-content strong { color: var(--text); }
+
+/* ─── ARRAY VIZ ─── */
+.array-container { display: flex; gap: 6px; flex-wrap: wrap; margin: 20px 0; }
+.array-cell {
+  width: 64px; height: 64px; border-radius: 10px;
+  background: var(--bg2); border: 1px solid var(--border);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; transition: all 0.3s cubic-bezier(.34,1.56,.64,1); cursor: default;
+  position: relative; overflow: hidden;
+}
+.array-cell::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 60%);
+  pointer-events: none;
+}
+.array-cell.filled { background: var(--accent-dim); border-color: rgba(91,138,245,0.4); }
+.array-cell.collision { background: var(--amber-dim); border-color: rgba(240,180,41,0.4); }
+.array-cell.highlight { background: var(--green-dim); border-color: rgba(62,207,142,0.4); transform: scale(1.12); }
+.array-cell.not-found { background: var(--red-dim); border-color: rgba(224,80,80,0.4); transform: scale(0.95); }
+.array-cell.probe { background: var(--purple-dim); border-color: rgba(167,139,250,0.4); }
+.cell-value { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--text); text-align: center; }
+.cell-idx { font-size: 10px; color: var(--text3); font-family: var(--mono); }
+.cell-count {
+  position: absolute; top: 4px; right: 5px;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--amber); color: var(--bg); font-size: 9px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ─── CHAIN VIZ ─── */
+.chain-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.chain-idx {
+  width: 30px; text-align: right; font-family: var(--mono);
+  font-size: 12px; color: var(--text3); flex-shrink: 0;
+}
+.chain-slot {
+  min-width: 64px; padding: 6px 12px; border-radius: 8px;
+  background: var(--bg2); border: 1px solid var(--border);
+  font-family: var(--mono); font-size: 12px; text-align: center;
+  color: var(--text3); transition: all 0.3s;
+}
+.chain-slot.filled { background: var(--accent-dim); border-color: rgba(91,138,245,0.4); color: var(--accent2); font-weight: 500; }
+.chain-slot.chained { background: var(--amber-dim); border-color: rgba(240,180,41,0.4); color: var(--amber); font-weight: 500; }
+.chain-arrow { color: var(--text3); font-size: 16px; font-family: var(--mono); }
+
+/* ─── LOG BOX ─── */
+.log-box {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 18px;
+  font-family: var(--mono); font-size: 12.5px; line-height: 1.9;
+  color: var(--text2); min-height: 56px;
+}
+.log-box .log-line { display: flex; gap: 10px; align-items: baseline; }
+.log-box .log-num {
+  min-width: 18px; height: 18px; border-radius: 50%;
+  background: var(--accent-dim); color: var(--accent);
+  font-size: 10px; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 2px;
+}
+.hl-blue { color: var(--accent2); font-weight: 500; }
+.hl-green { color: var(--green); font-weight: 500; }
+.hl-amber { color: var(--amber); font-weight: 500; }
+.hl-red { color: var(--red); font-weight: 500; }
+.hl-purple { color: var(--purple); font-weight: 500; }
+
+/* ─── METRIC CARDS ─── */
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
+.metric {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 18px;
+}
+.metric-label { font-size: 11px; color: var(--text3); font-weight: 500; letter-spacing: 0.06em; margin-bottom: 4px; }
+.metric-val { font-size: 26px; font-weight: 600; font-family: var(--mono); color: var(--text); }
+.metric-val.green { color: var(--green); }
+.metric-val.amber { color: var(--amber); }
+.metric-val.red { color: var(--red); }
+
+/* ─── PROGRESS BAR ─── */
+.progress-wrap { margin: 8px 0 16px; }
+.progress-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--text3); margin-bottom: 6px; }
+.progress-bar { height: 8px; background: var(--bg2); border-radius: 4px; overflow: hidden; border: 1px solid var(--border); }
+.progress-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease, background 0.5s ease; }
+
+/* ─── COMPLEXITY TABLE ─── */
+.complexity-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.complexity-card {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 20px; text-align: center;
+}
+.complexity-label { font-size: 11px; color: var(--text3); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px; }
+.complexity-val { font-family: var(--serif); font-size: 28px; color: var(--text); margin-bottom: 8px; }
+.complexity-desc { font-size: 12px; color: var(--text3); line-height: 1.6; }
+
+/* ─── FORMULA ─── */
+.formula-box {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 20px 24px;
+  font-family: var(--mono); font-size: 16px;
+  text-align: center; color: var(--text); margin: 20px 0;
+  letter-spacing: 0.03em;
+}
+.formula-box .comment { font-size: 12px; color: var(--text3); margin-top: 8px; font-family: var(--sans); }
+
+/* ─── PILL BUTTONS ─── */
+.pill-group { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill {
+  padding: 6px 14px; border-radius: 999px;
+  background: var(--bg2); border: 1px solid var(--border);
+  font-family: var(--mono); font-size: 12px; color: var(--text2);
+  cursor: pointer; transition: all 0.18s;
+}
+.pill:hover { background: var(--accent-dim); border-color: rgba(91,138,245,0.4); color: var(--accent2); }
+
+/* ─── INPUT ROW ─── */
+.input-row { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+.input-row input { max-width: 240px; }
+
+/* ─── SECTION SEPARATOR ─── */
+.sec-sep {
+  display: flex; align-items: center; gap: 16px; margin: 32px 0;
+  color: var(--text3); font-size: 12px; letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sec-sep::before, .sec-sep::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+
+/* ─── HASH FORMULA ANIMATION ─── */
+.hash-anim-container {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 28px;
+  margin: 20px 0;
+}
+.hash-char-row { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.hash-char {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  animation: fadeUp 0.3s ease forwards; opacity: 0;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hc-char {
+  width: 44px; height: 44px; border-radius: 8px;
+  background: var(--surface); border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 18px; font-weight: 500; color: var(--text);
+}
+.hc-label { font-size: 10px; color: var(--text3); font-family: var(--mono); }
+.hc-val { font-family: var(--mono); font-size: 14px; font-weight: 500; color: var(--accent2); }
+.hash-plus { font-size: 20px; color: var(--text3); padding-bottom: 10px; font-weight: 300; }
+.hash-result-row {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  font-family: var(--mono); font-size: 15px; color: var(--text2);
+}
+.hash-result-row .big { font-size: 22px; font-weight: 600; color: var(--text); }
+.hash-result-row .idx { color: var(--green); font-size: 22px; font-weight: 600; }
+
+/* ─── LANG GRID ─── */
+.lang-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.lang-card {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 16px;
+}
+.lang-name { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.lang-alias { font-family: var(--mono); font-size: 11px; color: var(--accent2); }
+
+/* ─── COMPARISON TABLE ─── */
+.comp-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.comp-table th {
+  padding: 14px 18px; background: var(--bg2); text-align: left;
+  font-size: 12px; font-weight: 600; color: var(--text2); border-bottom: 1px solid var(--border2);
+}
+.comp-table td { padding: 12px 18px; border-bottom: 1px solid var(--border); color: var(--text2); }
+.comp-table td:first-child { font-weight: 500; color: var(--text); }
+.comp-table tr:last-child td { border-bottom: none; }
+
+/* ─── REHASHING VIZ ─── */
+.rh-step {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 20px 24px; margin-bottom: 12px;
+  position: relative;
+}
+.rh-step-num {
+  position: absolute; top: -10px; left: 20px;
+  background: var(--accent); color: #fff; font-size: 11px; font-weight: 600;
+  padding: 2px 10px; border-radius: 999px;
+}
+.rh-step-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+.rh-step-body { font-size: 13.5px; color: var(--text2); line-height: 1.7; }
+
+/* ─── PROBING DIAGRAM ─── */
+.probe-row {
+  display: flex; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 13px;
+  color: var(--text2); font-family: var(--mono);
+}
+.probe-box {
+  width: 52px; height: 36px; border-radius: 6px;
+  background: var(--bg2); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; color: var(--text3); transition: all 0.25s;
+}
+.probe-box.taken { background: var(--accent-dim); border-color: rgba(91,138,245,0.4); color: var(--accent2); }
+.probe-box.target { background: var(--green-dim); border-color: rgba(62,207,142,0.4); color: var(--green); font-weight: 600; }
+.probe-box.probing { background: var(--amber-dim); border-color: rgba(240,180,41,0.4); color: var(--amber); }
+.probe-arrow { color: var(--text3); font-size: 12px; }
+
+/* ─── SET DICT VISUAL ─── */
+.dict-table { font-family: var(--mono); font-size: 13px; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.dict-row { display: flex; border-bottom: 1px solid var(--border); }
+.dict-row:last-child { border-bottom: none; }
+.dict-key { padding: 8px 14px; color: var(--accent2); min-width: 100px; border-right: 1px solid var(--border); }
+.dict-val { padding: 8px 14px; color: var(--green); }
+.dict-head { background: var(--bg3); font-size: 11px; color: var(--text3); font-weight: 600; letter-spacing: 0.08em; }
+
+/* ─── SCROLL PROGRESS ─── */
+.scroll-progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 2px;
+  background: transparent; z-index: 200;
+}
+.scroll-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.1s; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); }
+  .main { margin-left: 0; }
+  .hero, .content-section { padding: 36px 24px; }
+  .hero h2 { font-size: 32px; }
+  .grid-2, .grid-3, .lang-grid, .complexity-grid, .metrics { grid-template-columns: 1fr; }
+}
+
+/* ─── ANIMATIONS ─── */
+.fade-in { animation: fadeIn 0.4s ease forwards; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.slide-in { animation: slideIn 0.35s ease forwards; }
+@keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ─── INLINE CODE ─── */
+code {
+  font-family: var(--mono); font-size: 0.88em;
+  background: var(--surface); color: var(--accent2);
+  padding: 2px 6px; border-radius: 4px;
+}
+
+/* ─── BLOCKQUOTE ─── */
+blockquote {
+  border-left: 3px solid var(--accent);
+  padding: 12px 20px; background: var(--accent-glow);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-style: italic; color: var(--text2);
+  font-family: var(--serif); font-size: 16px; margin: 20px 0;
+}
+
+/* active section highlight */
+.active-section { background: rgba(91,138,245,0.03); }
+</style>
+</head>
+<body>
+
+<div class="scroll-progress"><div class="scroll-fill" id="scrollFill"></div></div>
+
+<div class="page-wrap">
+
+<!-- ─── SIDEBAR ─── -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="eyebrow">DS 2026 — Praktikum</div>
+    <h1>Hash Tables</h1>
+    <div class="sub">Modul 7 — Fadhilah Qalbi Annisa</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">Materi</div>
+    <button class="nav-item active" onclick="scrollTo('#s1')"><span class="nav-num">1</span>Pendahuluan</button>
+    <button class="nav-item" onclick="scrollTo('#s2')"><span class="nav-num">2</span>ASCII & Hash Code</button>
+    <button class="nav-item" onclick="scrollTo('#s3')"><span class="nav-num">3</span>Fungsi Hash</button>
+    <button class="nav-item" onclick="scrollTo('#s4')"><span class="nav-num">4</span>Compression Function</button>
+    <button class="nav-item" onclick="scrollTo('#s5')"><span class="nav-num">5</span>Simulasi Interaktif</button>
+    <button class="nav-item" onclick="scrollTo('#s6')"><span class="nav-num">6</span>Collision</button>
+    <button class="nav-item" onclick="scrollTo('#s7')"><span class="nav-num">7</span>Separate Chaining</button>
+    <button class="nav-item" onclick="scrollTo('#s8')"><span class="nav-num">8</span>Open Addressing</button>
+    <button class="nav-item" onclick="scrollTo('#s9')"><span class="nav-num">9</span>Rehashing</button>
+    <button class="nav-item" onclick="scrollTo('#s10')"><span class="nav-num">10</span>Set & Dictionary</button>
+    <button class="nav-item" onclick="scrollTo('#s11')"><span class="nav-num">11</span>Implementasi Python</button>
+    <div class="nav-section-title" style="margin-top:8px">Referensi</div>
+    <button class="nav-item" onclick="scrollTo('#s12')"><span class="nav-num">12</span>Ringkasan & Tugas</button>
+  </nav>
+</aside>
+
+<!-- ─── MAIN ─── -->
+<main class="main">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">Struktur Data — Modul 7</div>
+  <h2>Hash Tables:<br><em>Pencarian O(1)</em> yang Elegan</h2>
+  <p>Pelajari bagaimana hash table mengubah pencarian dari O(n) menjadi O(1) menggunakan fungsi matematika sederhana. Lengkap dengan simulasi interaktif, implementasi Python, dan analisis collision handling.</p>
+  <div class="hero-chips">
+    <span class="chip blue">Kompleksitas O(1)</span>
+    <span class="chip green">Separate Chaining</span>
+    <span class="chip amber">Open Addressing</span>
+    <span class="chip">Rehashing</span>
+    <span class="chip">Load Factor</span>
+  </div>
+</section>
+
+<!-- ─── SECTION 1: PENDAHULUAN ─── -->
+<section class="content-section" id="s1">
+  <div class="section-header">
+    <div class="section-eyebrow">Bagian 01</div>
+    <h2 class="section-title">Masalah: Mencari Data Secara Efisien</h2>
+    <p class="section-lead">Sebelum memahami hash table, kita perlu memahami mengapa struktur data biasa tidak cukup efisien untuk pencarian data skala besar.</p>
+  </div>
+
+  <div class="grid-2" style="margin-bottom: 24px;">
+    <div class="card">
+      <div class="card-title">Array Biasa — Pencarian Linear</div>
+      <div class="card-body">
+        Misalkan kita punya array berisi 10.000 nama mahasiswa. Untuk mencari "Siti Aisyah", kita harus memeriksa <strong>satu per satu dari awal</strong>. Kalau nama itu ada di posisi terakhir, kita memeriksa 10.000 elemen.
+      </div>
+      <div style="margin-top: 14px;">
+        <span class="badge red">O(n) — Linear</span>
+        <span style="font-size: 12px; color: var(--text3); margin-left: 8px;">Lambat untuk data besar</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Hash Table — Pencarian Langsung</div>
+      <div class="card-body">
+        Dengan hash table, nama "Siti Aisyah" diubah menjadi angka index melalui <strong>fungsi hash</strong>, lalu kita langsung lompat ke posisi itu. Tidak ada scanning satu per satu.
+      </div>
+      <div style="margin-top: 14px;">
+        <span class="badge green">O(1) — Konstan</span>
+        <span style="font-size: 12px; color: var(--text3); margin-left: 8px;">Cepat berapapun datanya</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <strong>Analogi:</strong> Bayangkan kamus. Kamu tidak membacanya dari halaman 1 untuk mencari kata "xenon" — kamu langsung buka halaman X. Hash table bekerja dengan prinsip yang sama: gunakan sesuatu yang kamu tahu (key) untuk langsung menemukan lokasi (index).
+  </div>
+
+  <div class="sec-sep">Perbandingan Operasi</div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Operasi</th><th>Array Biasa</th><th>Array Terurut + Binary Search</th><th>Hash Table</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Akses by index</td><td><span class="badge green">O(1)</span></td><td><span class="badge green">O(1)</span></td><td><span class="badge green">O(1)</span></td></tr>
+        <tr><td>Pencarian by value</td><td><span class="badge red">O(n)</span></td><td><span class="badge amber">O(log n)</span></td><td><span class="badge green">O(1)</span></td></tr>
+        <tr><td>Insert</td><td><span class="badge green">O(1)</span></td><td><span class="badge red">O(n)</span></td><td><span class="badge green">O(1)</span></td></tr>
+        <tr><td>Delete</td><td><span class="badge red">O(n)</span></td><td><span class="badge red">O(n)</span></td><td><span class="badge green">O(1)</span></td></tr>
+        <tr><td>Pencarian 1 juta data</td><td><span class="badge red">1.000.000 ops</span></td><td><span class="badge amber">~20 ops</span></td><td><span class="badge green">~1 op</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warn" style="margin-top: 20px;">
+    <strong>Catatan:</strong> O(1) pada hash table adalah <em>rata-rata</em> (average case). Dalam kondisi terburuk (worst case) bisa menjadi O(n), namun ini sangat jarang terjadi dengan implementasi yang baik.
+  </div>
+</section>
+
+<!-- ─── SECTION 2: ASCII ─── -->
+<section class="content-section" id="s2">
+  <div class="section-header">
+    <div class="section-eyebrow">Bagian 02</div>
+    <h2 class="section-title">ASCII: Mengubah Karakter Menjadi Angka</h2>
+    <p class="section-lead">Komputer menyimpan semua data sebagai angka. ASCII (American Standard Code for Information Interchange) adalah standar yang memetakan karakter ke angka 0–127.</p>
+  </div>
+
+  <div class="callout info">
+    <strong>Mengapa ASCII penting untuk hash table?</strong> Hash function perlu mengubah key berupa string (nama, kata, dll) menjadi integer agar bisa dihitung secara matematis. ASCII menyediakan cara standar untuk melakukan konversi ini.
+  </div>
+
+  <div class="sec-sep">Tabel Nilai ASCII Penting</div>
+
+  <div class="table-wrap" style="margin-bottom: 24px;">
+    <table>
+      <thead>
+        <tr><th>Karakter</th><th>Desimal</th><th>Hex</th><th>Biner (8-bit)</th><th>Keterangan</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="td-mono">A – Z</td><td class="td-num">65 – 90</td><td class="td-mono">41 – 5A</td><td class="td-mono">01000001 – 01011010</td><td style="color:var(--text3)">Huruf kapital</td></tr>
+        <tr><td class="td-mono">a – z</td><td class="td-num">97 – 122</td><td class="td-mono">61 – 7A</td><td class="td-mono">01100001 – 01111010</td><td style="color:var(--text3)">Huruf kecil (selisih 32 dari kapital)</td></tr>
+        <tr><td class="td-mono">0 – 9</td><td class="td-num">48 – 57</td><td class="td-mono">30 – 39</td><td class="td-mono">00110000 – 00111001</td><td style="color:var(--text3)">Digit angka</td></tr>
+        <tr><td class="td-mono">space</td><td class="td-num">32</td><td class="td-mono">20</td><td class="td-mono">00100000</td><td style="color:var(--text3)">Spasi</td></tr>
+        <tr><td class="td-mono">A</td><td class="td-num">65</td><td class="td-mono">41</td><td class="td-mono">01000001</td><td style="color:var(--text3)">Pertama huruf kapital</td></tr>
+        <tr><td class="td-mono">a</td><td class="td-num">97</td><td class="td-mono">61</td><td class="td-mono">01100001</td><td style="color:var(--text3)">Pertama huruf kecil</td></tr>
+        <tr><td class="td-mono">d</td><td class="td-num">100</td><td class="td-mono">64</td><td class="td-mono">01100100</td><td style="color:var(--text3)">Contoh dalam "Ada"</td></tr>
+        <tr><td class="td-mono">M</td><td class="td-num">77</td><td class="td-mono">4D</td><td class="td-mono">01001101</td><td style="color:var(--text3)">Contoh dalam "Mia"</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <div style="margin-bottom: 12px; font-weight: 500;">Kalkulator ASCII — Ketik karakter:</div>
+      <div class="input-row">
+        <input type="text" id="asciiInput" placeholder="Ketik nama (maks 8 huruf)" maxlength="8" oninput="updateAscii()" value="Ada"/>
+      </div>
+      <div class="hash-anim-container" id="asciiDisplay"></div>
+    </div>
+    <div>
+      <div style="margin-bottom: 12px; font-weight: 500;">Fungsi Python untuk membaca ASCII:</div>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-lang">Python</div>
+          <div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div>
+        </div>
+        <pre><span class="cm"># ord() → karakter ke nilai ASCII</span>
+<span class="fn">print</span>(<span class="fn">ord</span>(<span class="st">'A'</span>))   <span class="cm"># 65</span>
+<span class="fn">print</span>(<span class="fn">ord</span>(<span class="st">'a'</span>))   <span class="cm"># 97</span>
+<span class="fn">print</span>(<span class="fn">ord</span>(<span class="st">'d'</span>))   <span class="cm"># 100</span>
+
+<span class="cm"># chr() → nilai ASCII ke karakter</span>
+<span class="fn">print</span>(<span class="fn">chr</span>(<span class="nm">65</span>))    <span class="cm"># 'A'</span>
+<span class="fn">print</span>(<span class="fn">chr</span>(<span class="nm">97</span>))    <span class="cm"># 'a'</span>
+
+<span class="cm"># Jumlahkan seluruh karakter string</span>
+key = <span class="st">"Ada"</span>
+total = <span class="fn">sum</span>(<span class="fn">ord</span>(c) <span class="kw">for</span> c <span class="kw">in</span> key)
+<span class="cm"># total = 65 + 100 + 97 = 262</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout warn" style="margin-top: 24px;">
+    <strong>Masalah Anagram:</strong> Kata-kata dengan huruf yang sama namun urutan berbeda menghasilkan jumlah ASCII yang identik. Contoh: "stop", "tops", "pots", "spot" semuanya menghasilkan total yang sama yaitu <code>s+t+o+p = 83+116+111+112 = 422</code>. Ini menyebabkan <em>collision</em> dan perlu diatasi dengan metode hash yang lebih baik.
+  </div>
+</section>
+
+<!-- ─── SECTION 3: HASH FUNCTION ─── -->
+<section class="content-section" id="s3">
+  <div class="section-header">
+    <div class="section-eyebrow">Bagian 03</div>
+    <h2 class="section-title">Fungsi Hash & Hash Code</h2>
+    <p class="section-lead">Fungsi hash mengubah key (string, angka, apapun) menjadi integer yang bisa digunakan sebagai index array. Ada beberapa metode dengan kelebihan dan kekurangan masing-masing.</p>
+  </div>
+
+  <div style="margin-bottom: 28px;">
+    <div style="font-size: 14px; color: var(--text2); margin-bottom: 16px; line-height: 1.8;">
+      Proses hashing terdiri dari dua tahap utama:
+    </div>
+    <div class="grid-2">
+      <div class="card" style="border-color: rgba(91,138,245,0.3);">
+        <div style="font-size: 11px; color: var(--accent); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px;">Tahap 1</div>
+        <div class="card-title" style="font-size: 16px;">Hash Code</div>
+        <div class="card-body">Mengubah <strong>key</strong> (string, objek, dll) menjadi <strong>bilangan integer</strong>. Hasil bisa positif, negatif, atau sangat besar — tidak dibatasi ukuran array.</div>
+      </div>
+      <div class="card" style="border-color: rgba(62,207,142,0.3);">
+        <div style="font-size: 11px; color: var(--green); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px;">Tahap 2</div>
+        <div class="card-title" style="font-size: 16px;">Compression Function</div>
+        <div class="card-body">Memproyeksikan integer (hasil hash code) ke <strong>range [0, N−1]</strong> sesuai ukuran array. Hasil inilah yang menjadi index penyimpanan.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-sep">Metode Hash Code</div>
+
+  <div style="margin-bottom: 28px;">
+    <div style="font-weight: 600; color: var(--text); margin-bottom: 10px; font-size: 15px;">Metode 1: Sum of ASCII (Sederhana)</div>
+    <div class="card-body" style="margin-bottom: 14px; color: var(--text2); font-size: 14px; line-height: 1.8;">
+      Jumlahkan nilai ASCII semua karakter. Cara paling sederhana namun paling banyak menghasilkan collision karena anagram menghasilkan nilai yang sama.
+    </div>
+    <div class="formula-box">
+      <span style="color: var(--accent2);">hash_code</span> = <span style="color: var(--amber);">ord(s[0])</span> + <span style="color: var(--amber);">ord(s[1])</span> + ... + <span style="color: var(--amber);">ord(s[n-1])</span>
+      <div class="comment">Contoh: "Ada" = ord('A') + ord('d') + ord('a') = 65 + 100 + 97 = 262</div>
+    </div>
+    <div class="code-wrap">
+      <div class="code-header"><div class="code-lang">Python</div><div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div></div>
+      <pre><span class="kw">def</span> <span class="fn">hash_sum_ascii</span>(key):
+    total = <span class="nm">0</span>
+    <span class="kw">for</span> char <span class="kw">in</span> key:
+        total += <span class="fn">ord</span>(char)
+    <span class="kw">return</span> total
+
+<span class="cm"># Masalah anagram — semuanya menghasilkan nilai sama!</span>
+<span class="fn">print</span>(<span class="fn">hash_sum_ascii</span>(<span class="st">"stop"</span>))  <span class="cm"># 422</span>
+<span class="fn">print</span>(<span class="fn">hash_sum_ascii</span>(<span class="st">"tops"</span>))  <span class="cm"># 422 — collision!</span>
+<span class="fn">print</span>(<span class="fn">hash_sum_ascii</span>(<span class="st">"pots"</span>))  <span class="cm"># 422 — collision!</span>
+<span class="fn">print</span>(<span class="fn">hash_sum_ascii</span>(<span class="st">"spot"</span>))  <span class="cm"># 422 — collision!</span></pre>
+    </div>
+  </div>
+
+  <div style="margin-bottom: 28px;">
+    <div style="font-weight: 600; color: var(--text); margin-bottom: 10px; font-size: 15px;">Metode 2: Polynomial Hash (Direkomendasikan)</div>
+    <div class="card-body" style="margin-bottom: 14px; color: var(--text2); font-size: 14px; line-height: 1.8;">
+      Setiap karakter dikalikan dengan pangkat dari konstanta <code>a</code>. Urutan karakter berpengaruh terhadap hasil, sehingga anagram menghasilkan hash yang berbeda. Nilai <code>a = 31, 33, 37, atau 41</code> terbukti menghasilkan distribusi paling merata.
+    </div>
+    <div class="formula-box">
+      <span style="color: var(--accent2);">h</span> = <span style="color: var(--amber);">a₀</span>·x<sup>n-1</sup> + <span style="color: var(--amber);">a₁</span>·x<sup>n-2</sup> + ... + <span style="color: var(--amber);">a<sub>n-1</sub></span>
+      <div class="comment">dimana a_i = nilai ASCII karakter ke-i, x = konstanta (biasanya 31 atau 37)</div>
+    </div>
+    <div class="code-wrap">
+      <div class="code-header"><div class="code-lang">Python</div><div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div></div>
+      <pre><span class="kw">def</span> <span class="fn">hash_polynomial</span>(key, a=<span class="nm">31</span>):
+    h = <span class="nm">0</span>
+    <span class="kw">for</span> char <span class="kw">in</span> key:
+        <span class="cm"># h = h * a + ord(char)</span>
+        <span class="cm"># Ini setara dengan: a^(n-1)*s[0] + a^(n-2)*s[1] + ...</span>
+        h = h * a + <span class="fn">ord</span>(char)
+    <span class="kw">return</span> h
+
+<span class="cm"># Anagram sekarang menghasilkan nilai BERBEDA!</span>
+<span class="fn">print</span>(<span class="fn">hash_polynomial</span>(<span class="st">"stop"</span>))  <span class="cm"># 3594849</span>
+<span class="fn">print</span>(<span class="fn">hash_polynomial</span>(<span class="st">"tops"</span>))  <span class="cm"># 3715284  — berbeda!</span>
+<span class="fn">print</span>(<span class="fn">hash_polynomial</span>(<span class="st">"pots"</span>))  <span class="cm"># 3650739  — berbeda!</span>
+
+<span class="cm"># Dalam 50.000+ kata bahasa Inggris, a=33 menghasilkan</span>
+<span class="cm"># kurang dari 7 collision — sangat efisien!</span></pre>
+    </div>
+  </div>
+
+  <div>
+    <div style="font-weight: 600; color: var(--text); margin-bottom: 10px; font-size: 15px;">Metode 3: Cyclic-Shift Hash</div>
+    <div class="card-body" style="margin-bottom: 14px; color: var(--text2); font-size: 14px; line-height: 1.8;">
+      Menggunakan operasi bit rotation (geser kiri) sebagai pengganti perkalian. Lebih efisien secara komputasi karena operasi bit jauh lebih cepat daripada perkalian.
+    </div>
+    <div class="code-wrap">
+      <div class="code-header"><div class="code-lang">Python</div><div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div></div>
+      <pre><span class="kw">def</span> <span class="fn">hash_cyclic_shift</span>(key, bits=<span class="nm">5</span>):
+    mask = (<span class="nm">1</span> << <span class="nm">32</span>) - <span class="nm">1</span>  <span class="cm"># batas 32-bit: 0xFFFFFFFF</span>
+    h = <span class="nm">0</span>
+    <span class="kw">for</span> char <span class="kw">in</span> key:
+        <span class="cm"># Geser h ke kiri sebanyak 'bits'</span>
+        <span class="cm"># Bit yang overflow dipindah ke kanan (cyclic)</span>
+        h = (h << bits & mask) | (h >> (<span class="nm">32</span> - bits))
+        h += <span class="fn">ord</span>(char)
+    <span class="kw">return</span> h
+
+<span class="cm"># Contoh:</span>
+<span class="cm"># Original  : 00111101100101101010100010101000</span>
+<span class="cm"># Setelah geser 5 kiri:</span>
+<span class="cm"># Hasil     : 10110010110101010001010100000111</span>
+<span class="cm"># (bit yang keluar kiri, masuk kanan)</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SECTION 4: COMPRESSION ─── -->
+<section class="content-section" id="s4">
+  <div class="section-header">
+    <div class="section-eyebrow">Bagian 04</div>
+    <h2 class="section-title">Compression Function</h2>
+    <p class="section-lead">Setelah mendapat hash code (integer besar), kita perlu mempetakan ke range [0, N-1]. Pilihan metode kompresi sangat berpengaruh pada distribusi data.</p>
+  </div>
+
+  <div style="margin-bottom: 28px;">
+    <div style="font-weight: 600; color: var(--text); margin-bottom: 10px; font-size: 15px;">Metode 1: Division Method (Modulo)</div>
+    <div class="card-body" style="color: var(--text2); font-size: 14px; line-height: 1.8; margin-bottom: 14px;">
+      Cara paling sederhana: ambil sisa bagi hash code dengan ukuran array N. Perlu hati-hati dalam memilih N — bilangan prima memberikan distribusi yang jauh lebih merata.
+    </div>
+    <div class="formula-box">
+      index = hash_code <span style="color: var(--purple);">mod</span> N
+      <div class="comment">dimana N = ukuran array (sebaiknya bilangan prima)</div>
+    </div>
+
+    <div class="callout warn">
+      <strong>Mengapa N harus bilangan prima?</strong><br>
+      Jika hash code mengikuti pola <code>pN + q</code> (kelipatan N), maka banyak hash code yang memetakan ke index yang sama. Bilangan prima "memecah" pola ini. Contoh: hash codes {200, 205, 210, ..., 600} dengan N=100 (bukan prima) menyebabkan banyak collision. Dengan N=101 (prima), distribusi jauh lebih merata.
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header"><div class="code-lang">Python</div><div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div></div>
+      <pre><span class="cm"># Division method — paling sederhana</span>
+<span class="kw">def</span> <span class="fn">compress_division</span>(hash_code, N):
+    <span class="kw">return</span> hash_code % N
+
+<span class="cm"># Contoh: N = 11 (prima!)</span>
+<span class="cm"># "Ada": hash = 262 → 262 % 11 = 9</span>
+<span class="cm"># "Bea": hash = 264 → 264 % 11 = 0</span>
+<span class="cm"># "Tim": hash = 298 → 298 % 11 = 1</span></pre>
+    </div>
+  </div>
+
+  <div>
+    <div style="font-weight: 600; color: var(--text); margin-bottom: 10px; font-size: 15px;">Metode 2: MAD — Multiply-Add-Divide</div>
+    <div class="card-body" style="color: var(--text2); font-size: 14px; line-height: 1.8; margin-bottom: 14px;">
+      Metode lebih canggih yang menggunakan tiga parameter: p (bilangan prima > N), dan dua bilangan acak a dan b. Distribusi hasil lebih merata dan lebih tahan terhadap pola tertentu pada input.
+    </div>
+    <div class="formula-box">
+      index = (<span style="color: var(--amber);">a</span> · hash_code + <span style="color: var(--amber);">b</span>) <span style="color: var(--purple);">mod</span> <span style="color: var(--teal);">p</span> <span style="color: var(--purple);">mod</span> <span style="color: var(--green);">N</span>
+      <div class="comment">N = ukuran array, p = prima > N, a ∈ [1, p-1], b ∈ [0, p-1]</div>
+    </div>
+    <div class="code-wrap">
+      <div class="code-header"><div class="code-lang">Python</div><div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div></div>
+      <pre><span class="kw">import</span> random
+
+<span class="kw">def</span> <span class="fn">make_mad_compressor</span>(N):
+    p = <span class="nm">109345121</span>    <span class="cm"># bilangan prima besar > N</span>
+    a = random.<span class="fn">randint</span>(<span class="nm">1</span>, p - <span class="nm">1</span>)  <span class="cm"># a > 0</span>
+    b = random.<span class="fn">randint</span>(<span class="nm">0</span>, p - <span class="nm">1</span>)
+    <span class="kw">def</span> <span class="fn">compress</span>(hash_code):
+        <span class="kw">return</span> ((a * hash_code + b) % p) % N
+    <span class="kw">return</span> compress
+
+<span class="cm"># Penggunaan:</span>
+compress = <span class="fn">make_mad_compressor</span>(<span class="nm">11</span>)
+index = <span class="fn">compress</span>(<span class="nm">262</span>)   <span class="cm"># hasil bervariasi setiap run</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SECTION 5: SIMULASI ─── -->
+<section class="content-section" id="s5">
+  <div class="section-header">
+    <div class="section-eyebrow">Bagian 05</div>
+    <h2 class="section-title">Simulasi Interaktif Hash Table</h2>
+    <p class="section-lead">Masukkan nama dan lihat secara langsung bagaimana hash function bekerja, bagaimana data tersimpan, dan apa yang terjadi saat collision.</p>
+  </div>
+
+  <div style="display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-end; flex-wrap: wrap;">
+    <div style="flex: 1; min-width: 200px;">
+      <div style="font-size: 12px; color: var(--text3); margin-bottom: 6px; font-weight: 500;">Masukkan nama:</div>
+      <input type="text" id="simInput" placeholder="Ketik nama lalu Enter" maxlength="8" onkeydown="if(event.key==='Enter') simInsert()" />
+    </div>
+    <button class="primary" onclick="simInsert()">Insert</button>
+    <button onclick="simSearch()">Cari</button>
+    <button onclick="simDelete()">Hapus</button>
+    <button class="ghost" onclick="simReset()">Reset</button>
+  </div>
+
+  <div style="margin-bottom: 10px;">
+    <div style="font-size: 12px; color: var(--text3); margin-bottom: 8px;">Coba nama-nama ini:</div>
+    <div class="pill-group">
+      <span class="pill" onclick="simQuick('Jan')">Jan</span>
+      <span class="pill" onclick="simQuick('Tim')">Tim</span>
+      <span class="pill" onclick="simQuick('Mia')">Mia</span>
+      <span class="pill" onclick="simQuick('Sam')">Sam</span>
+      <span class="pill" onclick="simQuick('Leo')">Leo</span>
+      <span class="pill" onclick="simQuick('Ted')">Ted</span>
+      <span class="pill" onclick="simQuick('Bea')">Bea</span>
+      <span class="pill" onclick="simQuick('Lou')">Lou</span>
+      <span class="pill" onclick="simQuick('Ada')">Ada</span>
+      <span class="pill" onclick="simQuick('Max')">Max</span>
+      <span class="pill" onclick="simQuick('Zoe')">Zoe</span>
+      <span class="pill" onclick="simQuick('Tab')" style="border-color: rgba(240,180,41,0.4); color: var(--amber);">Tab ⚡</span>
+    </div>
+  </div>
+
+  <div class="array-container" id="simArray"></div>
+
+  <div class="log-box" id="simLog" style="margin-bottom: 16px;">Masukkan nama untuk memulai simulasi...</div>
+
+  <div class="metrics" id="simMetrics">
+    <div class="metric">
+      <div class="metric-label">Items Tersimpan</div>
+      <div class="metric-val" id="mItems">0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Load Factor (α)</div>
+      <div class="metric-val" id="mLF">0.00</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Collisions</div>
+      <div class="metric-val" id="mCol">0</div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-labels">
+      <span>0 — kosong</span>
+      <span>α = 0.5 — mulai padat</span>
+      <span>1.0 — penuh</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="lfBar" style="width:0%;background:var(--green)"></div>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <strong>Catatan Simulasi:</strong> Ukuran array adalah 11 (bilangan prima). Hash function yang digunakan adalah sum of ASCII mod 11. Perhatikan bagaimana "Tab" menghasilkan collision dengan "Mia" karena keduanya menghasilkan total ASCII = 279.
+  </div>
+</section>
+
+<!-- ─── SECTION 6: COLLISION ─── -->
+<section class="content-section" id="s6">
+  <div class="section-header">
+    <div class="section-eyebrow">Bagian 06</div>
+    <h2 class="section-title">Collision: Ketika Dua Key Bertemu di Index Sama</h2>
+    <p class="section-lead">Collision adalah kondisi tak terhindarkan di hash table. Ini bukan bug — ini adalah konsekuensi matematis dari mengkompresi ruang key yang besar ke array yang lebih kecil.</p>
+  </div>
+
+  <div class="callout danger">
+    <strong>Mengapa collision pasti terjadi?</strong><br>
+    Bayangkan kamu ingin menyimpan nama dari seluruh penduduk Indonesia (270 juta orang) ke array berukuran 100. Pasti ada nama yang "bertabrakan". Secara formal, ini dijelaskan oleh <strong>Pigeonhole Principle</strong>: jika lebih dari N item dimasukkan ke N slot, maka setidaknya satu slot memiliki lebih dari satu item.
+  </div>
+
+  <div class="sec-sep">Faktor yang Mempengaruhi Collision</div>
+
+  <div class="grid-2" style="margin-bottom: 24px;">
+    <div class="card">
+      <div class="card-title">Load Factor (α)</div>
+      <div class="card-body">
+        <code>α = jumlah item / ukuran array</code><br><br>
+        Semakin tinggi load factor, semakin tinggi kemungkinan collision. Sistem nyata umumnya menjaga α antara 0.3 hingga 0.75 untuk menyeimbangkan memori dan performa.
+      </div>
+      <div style="margin-top: 14px; font-size: 13px; color: var(--text2);">
+        <div style="margin-bottom: 4px;"><span class="badge green">α &lt; 0.2</span> — Sangat sedikit collision, boros memori</div>
+        <div style="margin-bottom: 4px;"><span class="badge green">α = 0.3–0.5</span> — Seimbang (ideal)</div>
+        <div style="margin-bottom: 4px;"><span class="badge amber">α &gt; 0.5</span> — Collision mulai meningkat</div>
+        <div><span class="badge red">α &gt; 0.8</span> — Performa menurun drastis</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Kualitas Hash Function</div>
+      <div class="card-body">
+        Hash function yang baik mendistribusikan key secara <strong>merata</strong> ke seluruh slot array. Hash function yang buruk akan "menumpuk" banyak key ke beberapa slot saja, meskipun load factor rendah.
+      </div>
+      <div style="margin-top: 14px; font-size: 13px; color: var(--text2);">
+        <div style="margin-bottom: 4px;"><span class="badge green">Distribusi merata</span> — Chain pendek, O(1)</div>
+        <div><span class="badge red">Distribusi tidak merata</span> — Chain panjang, mendekati O(n)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="complexity-grid">
+    <div class="complexity-card">
+      <div class="complexity-label" style="color: var(--green);">Best Case</div>
+      <div class="complexity-val" style="color: var(--green);">O(1)</div>
+      <div class="complexity-desc">Tidak ada collision. Langsung akses index. Load factor rendah, hash merata.</div>
+    </div>
+    <div class="complexity-card">
+      <div class="complexity-label" style="color: var(--amber);">Average Case</div>
+      <div class="complexity-val" style="color: var(--amber);">O(n/N)</div>
+      <div class="complexity-desc">Hash function baik, distribusi merata. Chain per bucket sangat pendek. n = items, N = slots.</div>
+    </div>
+    <div class="complexity-card">
+      <div class="complexity-label" style="color: var(--red);">Worst Case</div>
+      <div class="complexity-val" style="color: var(--red);">O(n)</div>
+      <div class="complexity-desc">Semua key collision ke satu bucket. Hash function sangat buruk. Setara linked list biasa.</div>
+    </div>
+  </div>
+
+  <div style="margin-top: 24px;">
+    <div style="font-weight: 600; color: var(--text); margin-bottom: 14px;">Contoh Collision: "Mia" dan "Tab"</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Key</th><th>Karakter</th><th>Nilai ASCII</th><th>Total</th><th>Total mod 11</th><th>Index</th></tr></thead>
+        <tbody>
+          <tr><td class="td-mono">Mia</td><td>M=77, i=105, a=97</td><td class="td-num">77+105+97</td><td class="td-num">279</td><td class="td-num">279 % 11 = 4</td><td class="td-idx">4</td></tr>
+          <tr><td class="td-mono">Tab</td><td>T=84, a=97, b=98</td><td class="td-num">84+97+98</td><td class="td-num">279</td><td class="td-num">279 % 11 = 4</td><td class="td-idx">4 ← sama!</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout warn" style="margin-top: 12px;">
+      Kedua key berbeda tapi menghasilkan index yang sama karena jumlah ASCII-nya identik. Ini adalah collision yang harus ditangani oleh hash table.
+    </div>
+  </div>
+</section>
+
+<!-- ─── SECTION 7: SEPARATE CHAINING ─── -->
+<section class="content-section" id="s7">
+  <div class="section-header">
+    <div class="section-eyebrow">Bagian 07</div>
+    <h2 class="section-title">Separate Chaining</h2>
+    <p class="section-lead">Teknik collision handling pertama. Setiap slot array menyimpan sebuah linked list (atau array dinamis). Saat collision terjadi, item baru ditambahkan ke list tersebut.</p>
+  </div>
+
+  <div class="callout info">
+    <strong>Ide Utama:</strong> "Kalau dua item harus berbagi index, biarkan mereka berbagi — tapi simpan keduanya dalam satu list di index itu."
+  </div>
+
+  <div style="margin: 24px 0; display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap;">
+    <div style="flex: 1; min-width: 280px;">
+      <div style="font-size: 13px; color: var(--text3); margin-bottom: 10px; font-weight: 500; letter-spacing: 0.04em;">Simulasi Separate Chaining:</div>
+      <div class="pill-group" style="margin-bottom: 12px;">
+        <span class="pill" onclick="chainQuick('Mia')">Mia</span>
+        <span class="pill" onclick="chainQuick('Tim')">Tim</span>
+        <span class="pill" onclick="chainQuick('Bea')">Bea</span>
+        <span class="pill" onclick="chainQuick('Ada')">Ada</span>
+        <span class="pill" onclick="chainQuick('Tab')" style="border-color: rgba(240,180,41,0.4); color: var(--amber);">Tab (collision)</span>
+        <span class="pill" onclick="chainQuick('Aim')" style="border-color: rgba(240,180,41,0.4); color: var(--amber);">Aim (collision)</span>
+        <span class="pill" onclick="chainReset()" style="color: var(--red);">Reset</span>
+      </div>
+      <div id="chainViz"></div>
+      <div class="log-box" id="chainLog" style="margin-top: 10px;">Klik nama di atas untuk memulai.</div>
+    </div>
+    <div style="flex: 1; min-width: 280px;">
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-lang">Python — Separate Chaining</div><div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div></div>
+        <pre><span class="kw">class</span> <span class="fn">HashTableChaining</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="kw">self</span>, size=<span class="nm">11</span>):
+        <span class="kw">self</span>.size = size
+        <span class="cm"># Setiap slot adalah list kosong</span>
+        <span class="kw">self</span>.table = [[] <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(size)]
+
+    <span class="kw">def</span> <span class="fn">insert</span>(<span class="kw">self</span>, key, val):
+        idx = <span class="kw">self</span>.<span class="fn">hash</span>(key)
+        <span class="cm"># Cek apakah key sudah ada (update)</span>
+        <span class="kw">for</span> i, (k, v) <span class="kw">in</span> <span class="fn">enumerate</span>(<span class="kw">self</span>.table[idx]):
+            <span class="kw">if</span> k == key:
+                <span class="kw">self</span>.table[idx][i] = (key, val)
+                <span class="kw">return</span>
+        <span class="cm"># Key baru — tambahkan ke chain</span>
+        <span class="kw">self</span>.table[idx].<span class="fn">append</span>((key, val))
+
+    <span class="kw">def</span> <span class="fn">get</span>(<span class="kw">self</span>, key):
+        idx = <span class="kw">self</span>.<span class="fn">hash</span>(key)
+        <span class="cm"># Cari dalam chain di index tersebut</span>
+        <span class="kw">for</span> k, v <span class="kw">in</span> <span class="kw">self</span>.table[idx]:
+            <span class="kw">if</span> k == key: <span class="kw">return</span> v
+        <span class="kw">return</span> <span class="kw">None</span>
+
+    <span class="kw">def</span> <span class="fn">delete</span>(<span class="kw">self</span>, key):
+        idx = <span class="kw">self</span>.<span class="fn">hash</span>(key)
+        <span class="kw">self</span>.table[idx] = [
+            (k, v) <span class="kw">for</span> k, v <span class="kw">in</span> <span class="kw">self</span>.table[idx]
+            <span class="kw">if</span> k != key
+        ]
+
+    <span class="kw">def</span> <span class="fn">hash</span>(<span class="kw">self</span>, key):
+        <span class="kw">return</span> <span class="fn">sum</span>(<span class="fn">ord</span>(c) <span class="kw">for</span> c <span class="kw">in</span> key) % <span class="kw">self</span>.size</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-sep">Analisis Kompleksitas</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Kondisi</th><th>Kompleksitas</th><th>Penjelasan</th></tr></thead>
+      <tbody>
+        <tr><td>Best case</td><td><span class="badge green">O(1)</span></td><td style="color:var(--text2)">Load factor rendah, tidak ada collision, langsung ketemu</td></tr>
+        <tr><td>Average case</td><td><span class="badge amber">O(1 + α)</span></td><td style="color:var(--text2)">α = load factor. Untuk α rendah, ini mendekati O(1)</td></tr>
+        <tr><td>Worst case</td><td><span class="badge red">O(n)</span></td><td style="color:var(--text2)">Semua n key hash ke satu bucket — setara linked list</td></tr>
+        <tr><td>Space</td><td><span class="badge blue">O(n + N)</span></td><td style="color:var(--text2)">n = jumlah item, N = ukuran array (overhead pointer)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ─── SECTION 8: OPEN ADDRESSING ─── -->
+<section class="content-section" id="s8">
+  <div class="section-header">
+    <div class="section-eyebrow">Bagian 08</div>
+    <h2 class="section-title">Open Addressing</h2>
+    <p class="section-lead">Metode collision handling kedua. Semua item disimpan langsung di dalam array — tidak ada struktur data tambahan. Saat collision, sistem mencari slot kosong berikutnya menggunakan probing.</p>
+  </div>
+
+  <div class="callout info">
+    <strong>Ide Utama:</strong> "Kalau slot utama sudah terisi, cari slot lain menggunakan aturan yang sudah ditentukan (probing sequence)." Load factor tidak boleh mencapai 1.0.
+  </div>
+
+  <div class="sec-sep">Tiga Jenis Probing</div>
+
+  <div style="margin-bottom: 28px;">
+    <div style="font-weight: 600; color: var(--text); margin-bottom: 10px; font-size: 15px;">1. Linear Probing</div>
+    <div class="card-body" style="color: var(--text2); font-size: 14px; line-height: 1.8; margin-bottom: 14px;">
+      Periksa slot berikutnya secara berurutan: <code>h(k), h(k)+1, h(k)+2, ...</code><br>
+      Sederhana namun rentan terhadap <strong>primary clustering</strong> — item yang collision cenderung membentuk "blok" panjang yang memperlambat insert dan search berikutnya.
+    </div>
+    <div class="formula-box">
+      index(i) = (h(k) + i) <span style="color: var(--purple);">mod</span> N &nbsp;&nbsp;&nbsp; i = 0, 1, 2, ...
+    </div>
+  </div>
+
+  <div style="margin-bottom: 28px;">
+    <div style="font-weight: 600; color: var(--text); margin-bottom: 10px; font-size: 15px;">2. Quadratic Probing</div>
+    <div class="card-body" style="color: var(--text2); font-size: 14px; line-height: 1.8; margin-bottom: 14px;">
+      Probe dengan interval yang semakin besar secara kuadrat: <code>h(k), h(k)+1, h(k)+4, h(k)+9, ...</code><br>
+      Mengurangi primary clustering, namun bisa terjadi <strong>secondary clustering</strong> — dua key dengan hash awal sama mengikuti urutan probe yang sama persis.
+    </div>
+    <div class="formula-box">
+      index(i) = (h(k) + i²) <span style="color: var(--purple);">mod</span> N &nbsp;&nbsp;&nbsp; i = 0, 1, 2, ...
+    </div>
+  </div>
+
+  <div style="margin-bottom: 24px;">
+    <div style="font-weight: 600; color: var(--text); margin-bottom: 10px; font-size: 15px;">3. Double Hashing</div>
+    <div class="card-body" style="color: var(--text2); font-size: 14px; line-height: 1.8; margin-bottom: 14px;">
+      Gunakan <strong>fungsi hash kedua</strong> untuk menentukan step probing. Ini menghilangkan clustering karena setiap key punya urutan probe yang unik.
+    </div>
+    <div class="formula-box">
+      index(i) = (h₁(k) + i · h₂(k)) <span style="color: var(--purple);">mod</span> N &nbsp;&nbsp;&nbsp; h₂(k) ≠ 0
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px;">
+    <div style="flex: 1; min-width: 280px;">
+      <div style="font-size: 13px; color: var(--text3); margin-bottom: 10px; font-weight: 500;">Simulasi Linear Probing:</div>
+      <div class="pill-group" style="margin-bottom: 12px;">
+        <span class="pill" onclick="oaQuick('Mia')">Mia</span>
+        <span class="pill" onclick="oaQuick('Tab')" style="border-color: rgba(240,180,41,0.4); color: var(--amber);">Tab (collision)</span>
+        <span class="pill" onclick="oaQuick('Aim')" style="border-color: rgba(240,180,41,0.4); color: var(--amber);">Aim (collision)</span>
+        <span class="pill" onclick="oaQuick('Ada')">Ada</span>
+        <span class="pill" onclick="oaQuick('Bea')">Bea</span>
+        <span class="pill" onclick="oaReset()" style="color: var(--red);">Reset</span>
+      </div>
+      <div class="array-container" id="oaArray"></div>
+      <div class="log-box" id="oaLog" style="margin-top: 10px;">Klik nama untuk memulai.</div>
+    </div>
+    <div style="flex: 1; min-width: 280px;">
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-lang">Python — Linear Probing</div><div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div></div>
+        <pre><span class="kw">class</span> <span class="fn">HashTableOpenAddr</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="kw">self</span>, size=<span class="nm">11</span>):
+        <span class="kw">self</span>.size = size
+        <span class="kw">self</span>.table = [<span class="kw">None</span>] * size
+        <span class="kw">self</span>.DELETED = <span class="st">"__DELETED__"</span>  <span class="cm"># tombstone</span>
+
+    <span class="kw">def</span> <span class="fn">insert</span>(<span class="kw">self</span>, key, val):
+        idx = <span class="kw">self</span>.<span class="fn">hash</span>(key)
+        <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="kw">self</span>.size):
+            probe = (idx + i) % <span class="kw">self</span>.size
+            slot = <span class="kw">self</span>.table[probe]
+            <span class="kw">if</span> slot <span class="kw">is None or</span> slot == <span class="kw">self</span>.DELETED:
+                <span class="kw">self</span>.table[probe] = (key, val)
+                <span class="kw">return</span>
+            <span class="kw">if</span> slot[<span class="nm">0</span>] == key:  <span class="cm"># update</span>
+                <span class="kw">self</span>.table[probe] = (key, val)
+                <span class="kw">return</span>
+        <span class="kw">raise</span> <span class="fn">Exception</span>(<span class="st">"Table penuh!"</span>)
+
+    <span class="kw">def</span> <span class="fn">get</span>(<span class="kw">self</span>, key):
+        idx = <span class="kw">self</span>.<span class="fn">hash</span>(key)
+        <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="kw">self</span>.size):
+            probe = (idx + i) % <span class="kw">self</span>.size
+            slot = <span class="kw">self</span>.table[probe]
+            <span class="kw">if</span> slot <span class="kw">is None</span>: <span class="kw">return None</span>
+            <span class="kw">if</span> slot != <span class="kw">self</span>.DELETED <span class="kw">and</span> slot[<span class="nm">0</span>] == key:
+                <span class="kw">return</span> slot[<span class="nm">1</span>]
+        <span class="kw">return None</span>
+
+    <span class="kw">def</span> <span class="fn">delete</span>(<span class="kw">self</span>, key):
+        idx = <span class="kw">self</span>.<span class="fn">hash</span>(key)
+        <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="kw">self</span>.size):
+            probe = (idx + i) % <span class="kw">self</span>.size
+            slot = <span class="kw">self</span>.table[probe]
+            <span class="kw">if</span> slot <span class="kw">is None</span>: <span class="kw">return False</span>
+            <span class="kw">if</span> slot != <span class="kw">self</span>.DELETED <span class="kw">and</span> slot[<span class="nm">0</span>] == key:
+                <span class="cm"># Tandai dengan tombstone, bukan None!</span>
+                <span class="kw">self</span>.table[probe] = <span class="kw">self</span>.DELETED
+                <span class="kw">return True</span>
+        <span class="kw">return False</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <strong>Mengapa delete butuh "tombstone"?</strong><br>
+    Kalau kita hapus item dengan mengisi slot-nya dengan <code>None</code>, search yang melewati slot itu akan berhenti lebih awal dan gagal menemukan item yang sebenarnya ada di probe berikutnya. Solusinya: tandai slot yang dihapus dengan nilai sentinel khusus (<code>DELETED</code>), yang memberitahu probe "jangan berhenti di sini, teruskan pencarian."
+  </div>
+
+  <div class="sec-sep">Perbandingan Separate Chaining vs Open Addressing</div>
+  <div class="table-wrap">
+    <table class="comp-table">
+      <thead><tr><th>Aspek</th><th>Separate Chaining</th><th>Open Addressing</th></tr></thead>
+      <tbody>
+        <tr><td>Load factor</td><td>Bisa melebihi 1.0</td><td>Harus selalu &lt; 1.0</td></tr>
+        <tr><td>Penggunaan memori</td><td>Lebih boros (pointer linked list)</td><td>Lebih hemat (semua di array)</td></tr>
+        <tr><td>Cache performance</td><td>Kurang baik (pointer menyebar di memori)</td><td>Lebih baik (data sekuensial)</td></tr>
+        <tr><td>Operasi delete</td><td>Mudah — hapus dari list</td><td>Kompleks — perlu tombstone</td></tr>
+        <tr><td>Worst case</td><td>O(n) jika semua di satu chain</td><td>O(n) jika table hampir penuh</td></tr>
+        <tr><td>Ideal untuk</td><td>Banyak deletion, load factor tidak pasti</td><td>Load factor terkontrol, data jarang dihapus</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ─── SECTION 9: REHASHING ─── -->
+<section class="content-section" id="s9">
+  <div class="section-header">
+    <div class="section-eyebrow">Bagian 09</div>
+    <h2 class="section-title">Rehashing</h2>
+    <p class="section-lead">Ketika load factor terlalu tinggi dan performa mulai menurun, kita perlu memperbesar array dan menempatkan ulang semua item. Proses ini disebut rehashing.</p>
+  </div>
+
+  <div class="callout info">
+    <strong>Analogi:</strong> Bayangkan toko yang semakin ramai dan rak-raknya semakin penuh. Solusinya: pindah ke toko yang lebih besar, tata ulang semua barang di rak baru.
+  </div>
+
+  <div class="sec-sep">Kapan Rehashing Dilakukan?</div>
+
+  <div class="grid-2" style="margin-bottom: 24px;">
+    <div class="card">
+      <div class="card-title">Separate Chaining</div>
+      <div class="card-body">Rehashing biasanya dipicu saat <strong>α &gt; 0.75</strong>. Python dict melakukan rehashing saat load factor melebihi 2/3 (≈ 0.67).</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Open Addressing</div>
+      <div class="card-body">Rehashing dipicu saat <strong>α &gt; 0.5</strong>, lebih agresif karena clustering memperburuk performa lebih cepat.</div>
+    </div>
+  </div>
+
+  <div class="sec-sep">Proses Rehashing Step-by-Step</div>
+
+  <div class="rh-step">
+    <div class="rh-step-num">Step 1</div>
+    <div class="rh-step-title">Deteksi: Load Factor Melebihi Threshold</div>
+    <div class="rh-step-body">
+      Setelah setiap insert, sistem memeriksa apakah <code>α = n/N</code> melebihi threshold (misalnya 0.75). Jika ya, rehashing dimulai.
+    </div>
+  </div>
+
+  <div class="rh-step">
+    <div class="rh-step-num">Step 2</div>
+    <div class="rh-step-title">Alokasi Array Baru (Biasanya 2x Lebih Besar)</div>
+    <div class="rh-step-body">
+      Buat array baru berukuran <code>N_baru = prima terkecil ≥ 2 × N_lama</code>. Contoh: N lama = 11 → N baru = 23 (bilangan prima pertama ≥ 22). Ukuran baru <em>harus</em> bilangan prima untuk distribusi yang baik.
+    </div>
+  </div>
+
+  <div class="rh-step">
+    <div class="rh-step-num">Step 3</div>
+    <div class="rh-step-title">Hitung Ulang Semua Hash</div>
+    <div class="rh-step-body">
+      Iterasi seluruh item di array lama. Untuk <em>setiap item</em>, hitung ulang hash dengan formula baru: <code>index_baru = hash_code % N_baru</code>. <strong>Index akan berubah!</strong> Item yang tadinya di index 5 mungkin sekarang di index 17.
+    </div>
+  </div>
+
+  <div class="rh-step">
+    <div class="rh-step-num">Step 4</div>
+    <div class="rh-step-title">Insert ke Array Baru</div>
+    <div class="rh-step-body">
+      Masukkan setiap item ke array baru menggunakan index baru yang sudah dihitung. Proses ini juga "membersihkan" tombstone (pada open addressing) dan mendistribusikan ulang chain (pada separate chaining).
+    </div>
+  </div>
+
+  <div class="rh-step">
+    <div class="rh-step-num">Step 5</div>
+    <div class="rh-step-title">Buang Array Lama</div>
+    <div class="rh-step-body">
+      Array lama tidak lagi diperlukan dan dapat dilepaskan ke garbage collector. Hash table sekarang menggunakan array baru yang lebih besar dengan load factor yang jauh lebih rendah.
+    </div>
+  </div>
+
+  <div class="callout danger" style="margin-top: 24px;">
+    <strong>Mengapa TIDAK melakukan rehashing sangat berbahaya?</strong><br>
+    Tanpa rehashing, load factor terus meningkat mendekati 1.0. Ini menyebabkan: (1) chain semakin panjang pada separate chaining, (2) probing perlu langkah semakin banyak pada open addressing, (3) semua operasi mendekati O(n), dan (4) pada open addressing yang penuh, insert akan gagal sepenuhnya (exception/error). Sistem seperti database yang menggunakan hash table akan melambat drastis.
+  </div>
+
+  <div class="code-wrap" style="margin-top: 24px;">
+    <div class="code-header"><div class="code-lang">Python — Rehashing</div><div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div></div>
+    <pre><span class="kw">def</span> <span class="fn">_rehash</span>(<span class="kw">self</span>):
+    <span class="cm"># Simpan semua item yang ada</span>
+    old_items = []
+    <span class="kw">for</span> bucket <span class="kw">in</span> <span class="kw">self</span>.table:
+        <span class="kw">if</span> bucket:
+            old_items.<span class="fn">extend</span>(bucket)
+
+    <span class="cm"># Cari ukuran baru: prima terkecil >= 2 * N</span>
+    new_size = <span class="kw">self</span>.<span class="fn">_next_prime</span>(<span class="nm">2</span> * <span class="kw">self</span>.size)
+
+    <span class="cm"># Reset hash table dengan ukuran baru</span>
+    <span class="kw">self</span>.size = new_size
+    <span class="kw">self</span>.table = [[] <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(new_size)]
+    <span class="kw">self</span>.count = <span class="nm">0</span>
+
+    <span class="cm"># Insert ulang semua item (index berubah!)</span>
+    <span class="kw">for</span> key, val <span class="kw">in</span> old_items:
+        <span class="kw">self</span>.<span class="fn">insert</span>(key, val)
+    <span class="cm"># Kompleksitas rehashing: O(n) — dilakukan sesekali</span>
+    <span class="cm"># Amortized cost per operasi tetap O(1)</span>
+
+<span class="kw">def</span> <span class="fn">_next_prime</span>(<span class="kw">self</span>, n):
+    <span class="kw">def</span> <span class="fn">is_prime</span>(x):
+        <span class="kw">if</span> x < <span class="nm">2</span>: <span class="kw">return False</span>
+        <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">2</span>, <span class="fn">int</span>(x**<span class="nm">0.5</span>) + <span class="nm">1</span>):
+            <span class="kw">if</span> x % i == <span class="nm">0</span>: <span class="kw">return False</span>
+        <span class="kw">return True</span>
+    <span class="kw">while not</span> <span class="fn">is_prime</span>(n): n += <span class="nm">1</span>
+    <span class="kw">return</span> n</pre>
+  </div>
+</section>
+
+<!-- ─── SECTION 10: SET & DICT ─── -->
+<section class="content-section" id="s10">
+  <div class="section-header">
+    <div class="section-eyebrow">Bagian 10</div>
+    <h2 class="section-title">Hash Table pada Set dan Dictionary Python</h2>
+    <p class="section-lead">Python mengimplementasikan dua struktur data bawaan menggunakan hash table: <code>dict</code> dan <code>set</code>. Keduanya memanfaatkan prinsip yang sama namun untuk tujuan berbeda.</p>
+  </div>
+
+  <div class="grid-2" style="margin-bottom: 28px;">
+    <div class="card" style="border-color: rgba(91,138,245,0.3);">
+      <div style="font-size: 11px; color: var(--accent); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px;">Dictionary</div>
+      <div class="card-title" style="font-size: 17px;">Menyimpan Key-Value</div>
+      <div class="card-body" style="margin-bottom: 14px;">
+        Setiap entry menyimpan pasangan <strong>(key, value)</strong>. Key adalah unik. Fungsi <code>hash(key)</code> digunakan untuk menentukan slot penyimpanan.
+      </div>
+      <div class="dict-table">
+        <div class="dict-row dict-head"><div class="dict-key">Key</div><div class="dict-val">Value</div></div>
+        <div class="dict-row"><div class="dict-key">"Ada"</div><div class="dict-val">{"nim": "250819", "nilai": 79}</div></div>
+        <div class="dict-row"><div class="dict-key">"Bea"</div><div class="dict-val">{"nim": "250806", "nilai": 93}</div></div>
+        <div class="dict-row"><div class="dict-key">"Tim"</div><div class="dict-val">{"nim": "250801", "nilai": 80}</div></div>
+      </div>
+    </div>
+    <div class="card" style="border-color: rgba(62,207,142,0.3);">
+      <div style="font-size: 11px; color: var(--green); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px;">Set</div>
+      <div class="card-title" style="font-size: 17px;">Hanya Menyimpan Key</div>
+      <div class="card-body" style="margin-bottom: 14px;">
+        Hanya menyimpan <strong>key</strong> tanpa value. Berguna untuk membership testing, deduplication, dan operasi himpunan (union, intersection, difference).
+      </div>
+      <div class="dict-table">
+        <div class="dict-row dict-head"><div class="dict-key" style="width:100%">Key (tidak duplikat)</div></div>
+        <div class="dict-row"><div class="dict-key" style="color: var(--green); width:100%">"Ada"</div></div>
+        <div class="dict-row"><div class="dict-key" style="color: var(--green); width:100%">"Bea"</div></div>
+        <div class="dict-row"><div class="dict-key" style="color: var(--green); width:100%">"Tim"</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="code-wrap" style="margin-bottom: 24px;">
+    <div class="code-header"><div class="code-lang">Python — Dictionary</div><div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div></div>
+    <pre><span class="cm"># === Dictionary: hash table dengan key-value ===</span>
+mahasiswa = {}
+
+<span class="cm"># Insert: dict[key] = value → O(1)</span>
+mahasiswa[<span class="st">"Ada"</span>] = {<span class="st">"nim"</span>: <span class="st">"250819"</span>, <span class="st">"nilai"</span>: <span class="nm">79</span>}
+mahasiswa[<span class="st">"Bea"</span>] = {<span class="st">"nim"</span>: <span class="st">"250806"</span>, <span class="st">"nilai"</span>: <span class="nm">93</span>}
+mahasiswa[<span class="st">"Tim"</span>] = {<span class="st">"nim"</span>: <span class="st">"250801"</span>, <span class="st">"nilai"</span>: <span class="nm">80</span>}
+
+<span class="cm"># Get: dict[key] → O(1)</span>
+<span class="fn">print</span>(mahasiswa[<span class="st">"Ada"</span>])        <span class="cm"># {'nim': '250819', 'nilai': 79}</span>
+<span class="fn">print</span>(mahasiswa.<span class="fn">get</span>(<span class="st">"Ada"</span>))     <span class="cm"># sama, tapi tidak raise KeyError</span>
+<span class="fn">print</span>(mahasiswa.<span class="fn">get</span>(<span class="st">"Xyz"</span>, {})) <span class="cm"># default {} jika tidak ada</span>
+
+<span class="cm"># Membership check: key in dict → O(1)</span>
+<span class="fn">print</span>(<span class="st">"Ada"</span> <span class="kw">in</span> mahasiswa)   <span class="cm"># True</span>
+<span class="fn">print</span>(<span class="st">"Xyz"</span> <span class="kw">in</span> mahasiswa)   <span class="cm"># False</span>
+
+<span class="cm"># Iterasi</span>
+<span class="kw">for</span> nama, data <span class="kw">in</span> mahasiswa.<span class="fn">items</span>():
+    <span class="fn">print</span>(f<span class="st">"{nama}: nilai = {data['nilai']}"</span>)
+
+<span class="cm"># Delete: del dict[key] → O(1)</span>
+<span class="kw">del</span> mahasiswa[<span class="st">"Tim"</span>]
+
+<span class="cm"># Dict comprehension</span>
+lulus = {k: v <span class="kw">for</span> k, v <span class="kw">in</span> mahasiswa.<span class="fn">items</span>() <span class="kw">if</span> v[<span class="st">"nilai"</span>] >= <span class="nm">75</span>}
+<span class="cm"># {'Ada': {...}, 'Bea': {...}}</span></pre>
+  </div>
+
+  <div class="code-wrap" style="margin-bottom: 24px;">
+    <div class="code-header"><div class="code-lang">Python — Set</div><div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div></div>
+    <pre><span class="cm"># === Set: hash table hanya dengan key ===</span>
+nama_hadir = {<span class="st">"Ada"</span>, <span class="st">"Bea"</span>, <span class="st">"Tim"</span>, <span class="st">"Sam"</span>}
+nama_lulus = {<span class="st">"Ada"</span>, <span class="st">"Tim"</span>, <span class="st">"Leo"</span>, <span class="st">"Mia"</span>}
+
+<span class="cm"># Membership check → O(1) — JAUH lebih cepat dari list!</span>
+<span class="fn">print</span>(<span class="st">"Ada"</span> <span class="kw">in</span> nama_hadir)   <span class="cm"># True  ← O(1)</span>
+<span class="cm"># Bandingkan: "Ada" in list_nama  ← O(n)</span>
+
+<span class="cm"># Operasi himpunan</span>
+union     = nama_hadir | nama_lulus  <span class="cm"># gabungan</span>
+intersect = nama_hadir & nama_lulus  <span class="cm"># irisan</span>
+diff      = nama_hadir - nama_lulus  <span class="cm"># selisih</span>
+
+<span class="fn">print</span>(<span class="st">"Hadir DAN lulus:"</span>, intersect) <span class="cm"># {'Ada', 'Tim'}</span>
+<span class="fn">print</span>(<span class="st">"Hadir tapi tidak lulus:"</span>, diff) <span class="cm"># {'Bea', 'Sam'}</span>
+
+<span class="cm"># Deduplication — hapus duplikat dari list</span>
+data = [<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">2</span>, <span class="nm">3</span>, <span class="nm">3</span>, <span class="nm">3</span>, <span class="nm">4</span>]
+unik = <span class="fn">list</span>(<span class="fn">set</span>(data))  <span class="cm"># [1, 2, 3, 4]</span>
+
+<span class="cm"># set() menggunakan hash(x) untuk setiap elemen</span>
+<span class="cm"># Python memanggil __hash__() method dari objek</span>
+<span class="fn">print</span>(<span class="fn">hash</span>(<span class="st">"Ada"</span>))   <span class="cm"># angka besar (bervariasi tiap run)</span>
+<span class="fn">print</span>(<span class="fn">hash</span>(<span class="nm">42</span>))      <span class="cm"># 42 (integer hash = dirinya sendiri)</span></pre>
+  </div>
+
+  <div class="callout info">
+    <strong>Syarat Key yang Valid di Python:</strong> Key pada <code>dict</code> dan elemen pada <code>set</code> harus bersifat <strong>hashable</strong> (tidak boleh berubah/immutable). <code>str</code>, <code>int</code>, <code>float</code>, <code>tuple</code> → bisa digunakan. <code>list</code>, <code>dict</code>, <code>set</code> → TIDAK bisa karena mutable dan tidak memiliki <code>__hash__</code>.
+  </div>
+
+  <div class="sec-sep">Hash Table di Berbagai Bahasa</div>
+  <div class="lang-grid">
+    <div class="lang-card"><div class="lang-name">Python</div><div class="lang-alias">dict, set</div></div>
+    <div class="lang-card"><div class="lang-name">Java</div><div class="lang-alias">HashMap, HashSet</div></div>
+    <div class="lang-card"><div class="lang-name">JavaScript</div><div class="lang-alias">Object, Map, Set</div></div>
+    <div class="lang-card"><div class="lang-name">C++</div><div class="lang-alias">unordered_map, unordered_set</div></div>
+    <div class="lang-card"><div class="lang-name">Go</div><div class="lang-alias">map (built-in)</div></div>
+    <div class="lang-card"><div class="lang-name">Ruby</div><div class="lang-alias">Hash</div></div>
+  </div>
+</section>
+
+<!-- ─── SECTION 11: IMPLEMENTASI LENGKAP ─── -->
+<section class="content-section" id="s11">
+  <div class="section-header">
+    <div class="section-eyebrow">Bagian 11</div>
+    <h2 class="section-title">Implementasi Lengkap dengan Rehashing</h2>
+    <p class="section-lead">Hash table production-ready dengan separate chaining, rehashing otomatis, dan semua operasi CRUD.</p>
+  </div>
+
+  <div class="code-wrap">
+    <div class="code-header"><div class="code-lang">Python — HashTable Lengkap</div><div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div></div>
+    <pre><span class="kw">class</span> <span class="fn">HashTable</span>:
+    <span class="cm">"""
+    Hash Table dengan Separate Chaining dan Auto-Rehashing.
+    Mendukung key berupa string apapun dan value berupa apapun.
+    """</span>
+
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="kw">self</span>, initial_size=<span class="nm">11</span>, load_threshold=<span class="nm">0.75</span>):
+        <span class="kw">self</span>.size = initial_size
+        <span class="kw">self</span>.table = [[] <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(initial_size)]
+        <span class="kw">self</span>.count = <span class="nm">0</span>
+        <span class="kw">self</span>.threshold = load_threshold  <span class="cm"># trigger rehash jika α > 0.75</span>
+
+    <span class="cm"># ─── Hash Function ───────────────────────────────</span>
+    <span class="kw">def</span> <span class="fn">_hash</span>(<span class="kw">self</span>, key):
+        <span class="cm">"""Polynomial hash dengan compression division method"""</span>
+        h = <span class="nm">0</span>
+        <span class="kw">for</span> char <span class="kw">in</span> <span class="fn">str</span>(key):
+            h = h * <span class="nm">31</span> + <span class="fn">ord</span>(char)  <span class="cm"># polynomial hash</span>
+        <span class="kw">return</span> (<span class="fn">abs</span>(h)) % <span class="kw">self</span>.size   <span class="cm"># modulo compression</span>
+
+    <span class="cm"># ─── CRUD Operations ─────────────────────────────</span>
+    <span class="kw">def</span> <span class="fn">insert</span>(<span class="kw">self</span>, key, value):
+        <span class="cm">"""Simpan/update key-value. O(1) amortized."""</span>
+        idx = <span class="kw">self</span>.<span class="fn">_hash</span>(key)
+        <span class="kw">for</span> i, (k, v) <span class="kw">in</span> <span class="fn">enumerate</span>(<span class="kw">self</span>.table[idx]):
+            <span class="kw">if</span> k == key:
+                <span class="kw">self</span>.table[idx][i] = (key, value)  <span class="cm"># update</span>
+                <span class="kw">return</span>
+        <span class="kw">self</span>.table[idx].<span class="fn">append</span>((key, value))  <span class="cm"># insert baru</span>
+        <span class="kw">self</span>.count += <span class="nm">1</span>
+        <span class="kw">if self</span>.<span class="fn">load_factor</span>() > <span class="kw">self</span>.threshold:
+            <span class="kw">self</span>.<span class="fn">_rehash</span>()  <span class="cm"># otomatis rehash jika terlalu padat</span>
+
+    <span class="kw">def</span> <span class="fn">get</span>(<span class="kw">self</span>, key, default=<span class="kw">None</span>):
+        <span class="cm">"""Ambil value berdasarkan key. O(1) average."""</span>
+        idx = <span class="kw">self</span>.<span class="fn">_hash</span>(key)
+        <span class="kw">for</span> k, v <span class="kw">in</span> <span class="kw">self</span>.table[idx]:
+            <span class="kw">if</span> k == key: <span class="kw">return</span> v
+        <span class="kw">return</span> default
+
+    <span class="kw">def</span> <span class="fn">delete</span>(<span class="kw">self</span>, key):
+        <span class="cm">"""Hapus key dari table. Return True jika berhasil."""</span>
+        idx = <span class="kw">self</span>.<span class="fn">_hash</span>(key)
+        <span class="kw">for</span> i, (k, v) <span class="kw">in</span> <span class="fn">enumerate</span>(<span class="kw">self</span>.table[idx]):
+            <span class="kw">if</span> k == key:
+                <span class="kw">self</span>.table[idx].<span class="fn">pop</span>(i)
+                <span class="kw">self</span>.count -= <span class="nm">1</span>
+                <span class="kw">return True</span>
+        <span class="kw">return False</span>
+
+    <span class="kw">def</span> <span class="fn">contains</span>(<span class="kw">self</span>, key):
+        <span class="cm">"""Cek apakah key ada. O(1) average."""</span>
+        <span class="kw">return self</span>.<span class="fn">get</span>(key) <span class="kw">is not None</span>
+
+    <span class="cm"># ─── Utility ─────────────────────────────────────</span>
+    <span class="kw">def</span> <span class="fn">load_factor</span>(<span class="kw">self</span>):
+        <span class="kw">return</span> <span class="kw">self</span>.count / <span class="kw">self</span>.size
+
+    <span class="kw">def</span> <span class="fn">_rehash</span>(<span class="kw">self</span>):
+        old_items = [(k, v) <span class="kw">for</span> bucket <span class="kw">in</span> <span class="kw">self</span>.table
+                      <span class="kw">for</span> k, v <span class="kw">in</span> bucket]
+        <span class="kw">self</span>.size = <span class="kw">self</span>.<span class="fn">_next_prime</span>(<span class="nm">2</span> * <span class="kw">self</span>.size)
+        <span class="kw">self</span>.table = [[] <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(<span class="kw">self</span>.size)]
+        <span class="kw">self</span>.count = <span class="nm">0</span>
+        <span class="kw">for</span> k, v <span class="kw">in</span> old_items:
+            <span class="kw">self</span>.<span class="fn">insert</span>(k, v)
+
+    <span class="kw">def</span> <span class="fn">_next_prime</span>(<span class="kw">self</span>, n):
+        <span class="kw">def</span> <span class="fn">is_prime</span>(x):
+            <span class="kw">if</span> x < <span class="nm">2</span>: <span class="kw">return False</span>
+            <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">2</span>, <span class="fn">int</span>(x**<span class="nm">0.5</span>)+<span class="nm">1</span>):
+                <span class="kw">if</span> x % i == <span class="nm">0</span>: <span class="kw">return False</span>
+            <span class="kw">return True</span>
+        <span class="kw">while not</span> <span class="fn">is_prime</span>(n): n += <span class="nm">1</span>
+        <span class="kw">return</span> n
+
+    <span class="kw">def</span> <span class="fn">__repr__</span>(<span class="kw">self</span>):
+        items = [(k, v) <span class="kw">for</span> b <span class="kw">in</span> <span class="kw">self</span>.table <span class="kw">for</span> k, v <span class="kw">in</span> b]
+        <span class="kw">return</span> f<span class="st">"HashTable(size={self.size}, count={self.count}, α={self.load_factor():.2f}, items={items})"</span>
+
+
+<span class="cm"># ─── Contoh Penggunaan ──────────────────────────────</span>
+ht = <span class="fn">HashTable</span>()
+
+<span class="cm"># Simpan data mahasiswa</span>
+ht.<span class="fn">insert</span>(<span class="st">"Ada"</span>,  {<span class="st">"nim"</span>: <span class="st">"250819"</span>, <span class="st">"nilai_ds"</span>: <span class="nm">79</span>})
+ht.<span class="fn">insert</span>(<span class="st">"Bea"</span>,  {<span class="st">"nim"</span>: <span class="st">"250806"</span>, <span class="st">"nilai_ds"</span>: <span class="nm">93</span>})
+ht.<span class="fn">insert</span>(<span class="st">"Tim"</span>,  {<span class="st">"nim"</span>: <span class="st">"250801"</span>, <span class="st">"nilai_ds"</span>: <span class="nm">80</span>})
+ht.<span class="fn">insert</span>(<span class="st">"Sam"</span>,  {<span class="st">"nim"</span>: <span class="st">"250803"</span>, <span class="st">"nilai_ds"</span>: <span class="nm">78</span>})
+
+<span class="cm"># Akses langsung O(1)</span>
+<span class="fn">print</span>(ht.<span class="fn">get</span>(<span class="st">"Ada"</span>))        <span class="cm"># {'nim': '250819', 'nilai_ds': 79}</span>
+<span class="fn">print</span>(ht.<span class="fn">contains</span>(<span class="st">"Bea"</span>))  <span class="cm"># True</span>
+<span class="fn">print</span>(ht.<span class="fn">load_factor</span>())     <span class="cm"># 0.36</span>
+
+<span class="cm"># Update nilai</span>
+ht.<span class="fn">insert</span>(<span class="st">"Ada"</span>, {<span class="st">"nim"</span>: <span class="st">"250819"</span>, <span class="st">"nilai_ds"</span>: <span class="nm">85</span>})  <span class="cm"># update</span>
+
+<span class="cm"># Hapus</span>
+ht.<span class="fn">delete</span>(<span class="st">"Tim"</span>)   <span class="cm"># True</span>
+ht.<span class="fn">delete</span>(<span class="st">"Xyz"</span>)   <span class="cm"># False (tidak ada)</span></pre>
+  </div>
+</section>
+
+<!-- ─── SECTION 12: RINGKASAN & TUGAS ─── -->
+<section class="content-section" id="s12">
+  <div class="section-header">
+    <div class="section-eyebrow">Bagian 12</div>
+    <h2 class="section-title">Ringkasan & Soal Praktikum</h2>
+    <p class="section-lead">Rangkuman konsep-konsep utama dan pertanyaan diskusi untuk praktikum.</p>
+  </div>
+
+  <div class="sec-sep">Peta Konsep Hash Table</div>
+
+  <div class="grid-3" style="margin-bottom: 24px;">
+    <div class="card" style="border-color: rgba(91,138,245,0.3);">
+      <div style="font-size: 11px; color: var(--accent); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px;">Struktur</div>
+      <div class="card-title">Array + Hash Function</div>
+      <div class="card-body">Array menyediakan O(1) akses by index. Hash function mengubah key sembarang menjadi index valid.</div>
+    </div>
+    <div class="card" style="border-color: rgba(62,207,142,0.3);">
+      <div style="font-size: 11px; color: var(--green); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px;">Performa</div>
+      <div class="card-title">O(1) Average Case</div>
+      <div class="card-body">Insert, get, delete semuanya O(1) rata-rata. Worst case O(n) jika semua collision, tapi sangat jarang.</div>
+    </div>
+    <div class="card" style="border-color: rgba(240,180,41,0.3);">
+      <div style="font-size: 11px; color: var(--amber); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px;">Trade-off</div>
+      <div class="card-title">Memori vs Kecepatan</div>
+      <div class="card-body">Memakai lebih banyak memori dari data aktual (array lebih besar). Ini harga yang dibayar untuk kecepatan O(1).</div>
+    </div>
+  </div>
+
+  <div class="table-wrap" style="margin-bottom: 28px;">
+    <table>
+      <thead><tr><th>Konsep</th><th>Penjelasan Singkat</th><th>Relevansi</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Hash Code</strong></td><td class="td-mono">key → integer besar</td><td style="color:var(--text2)">Mengubah data non-integer menjadi bilangan yang bisa diproses matematika</td></tr>
+        <tr><td><strong>Compression</strong></td><td class="td-mono">integer → [0, N-1]</td><td style="color:var(--text2)">Menyesuaikan hash code dengan ukuran array yang tersedia</td></tr>
+        <tr><td><strong>Collision</strong></td><td>h(k1) = h(k2), k1 ≠ k2</td><td style="color:var(--text2)">Tak terhindarkan — harus ditangani agar data tidak hilang</td></tr>
+        <tr><td><strong>Separate Chaining</strong></td><td>Array of linked lists</td><td style="color:var(--text2)">Setiap slot punya list, collision → append ke list</td></tr>
+        <tr><td><strong>Open Addressing</strong></td><td>Probing sequence</td><td style="color:var(--text2)">Semua di array, collision → cari slot berikutnya</td></tr>
+        <tr><td><strong>Load Factor α</strong></td><td>n / N</td><td style="color:var(--text2)">Ukuran "kepadatan" tabel, trigger untuk rehashing</td></tr>
+        <tr><td><strong>Rehashing</strong></td><td>Perbesar + redistribute</td><td style="color:var(--text2)">Menjaga performa O(1) ketika data terus bertambah</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec-sep">Soal Diskusi Praktikum</div>
+
+  <div style="display: flex; flex-direction: column; gap: 14px;">
+    <div class="card">
+      <div class="card-title">Soal 1 — Rehashing</div>
+      <div class="card-body">
+        (a) Apa yang dimaksud dengan rehashing? Jelaskan tujuan utamanya.<br>
+        (b) Kapan rehashing perlu dilakukan pada separate chaining vs open addressing?<br>
+        (c) Jelaskan langkah-langkah proses rehashing. Apa yang berubah dan apa yang tetap sama?<br>
+        (d) Apa yang terjadi jika rehashing tidak pernah dilakukan? Analisis dampaknya terhadap collision dan kompleksitas.
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Soal 2 — Set dan Dictionary</div>
+      <div class="card-body">
+        (a) Jelaskan cara kerja <code>dict</code> Python di balik layar — bagaimana <code>d["key"] = val</code> disimpan?<br>
+        (b) Mengapa <code>"x" in my_set</code> lebih cepat dari <code>"x" in my_list</code>? Jelaskan secara kompleksitas.<br>
+        (c) Implementasikan kelas <code>StudentRegistry</code> menggunakan hash table untuk menyimpan NIM dan nilai mahasiswa, dengan method <code>add</code>, <code>get_grade</code>, <code>top_students(n)</code>.
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Soal 3 — Analisis Kritis</div>
+      <div class="card-body">
+        (a) Bisakah nama mahasiswa digunakan sebagai key? Asumsi apa yang harus dipenuhi? Masalah apa yang muncul jika dua mahasiswa bernama sama?<br>
+        (b) Apa properti yang menjadikan sebuah key "baik" untuk digunakan di hash table?<br>
+        (c) Bagaimana hashing algorithm memetakan student_id ke index? Implementasikan fungsi hash untuk NIM berformat "250819".
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Soal 4 — Implementasi</div>
+      <div class="card-body">
+        Implementasikan hash table menggunakan <strong>open addressing dengan quadratic probing</strong>. Bandingkan performa insert dan search dengan linear probing untuk dataset 1000 mahasiswa dengan distribusi NIM yang berbeda-beda.
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+// ─── SCROLL PROGRESS ───────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+  document.getElementById('scrollFill').style.width = pct + '%';
+
+  // Update active nav item
+  const sections = ['s1','s2','s3','s4','s5','s6','s7','s8','s9','s10','s11','s12'];
+  let current = 's1';
+  for (const id of sections) {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top < 120) current = id;
+  }
+  document.querySelectorAll('.nav-item').forEach((b, i) => {
+    b.classList.toggle('active', sections[i] === current);
+  });
+});
+
+function scrollTo(id) {
+  document.querySelector(id).scrollIntoView({ behavior: 'smooth' });
+}
+
+// ─── ASCII CALCULATOR ───────────────────────────────────────────
+const SIZE = 11;
+
+function updateAscii() {
+  const key = document.getElementById('asciiInput').value || '';
+  const el = document.getElementById('asciiDisplay');
+  if (!key) { el.innerHTML = '<div style="color:var(--text3);font-size:13px">Ketik nama di atas...</div>'; return; }
+
+  const chars = [...key];
+  let total = chars.reduce((s, c) => s + c.charCodeAt(0), 0);
+  const idx = total % SIZE;
+
+  let html = '<div class="hash-char-row">';
+  chars.forEach((c, i) => {
+    html += `<div class="hash-char" style="animation-delay:${i*0.05}s">
+      <div class="hc-char">${c}</div>
+      <div class="hc-label">ord()</div>
+      <div class="hc-val">${c.charCodeAt(0)}</div>
+    </div>`;
+    if (i < chars.length - 1) html += '<div class="hash-plus">+</div>';
+  });
+  html += '</div>';
+  html += `<div class="hash-result-row">
+    <span class="big">${total}</span>
+    <span style="color:var(--text3)">mod ${SIZE} =</span>
+    <span class="idx">${idx}</span>
+    <span style="font-size:13px;color:var(--text3)">→ "${key}" disimpan di index <strong style="color:var(--green)">${idx}</strong></span>
+  </div>`;
+  el.innerHTML = html;
+}
+updateAscii();
+
+// ─── SIMULATION (SECTION 5) ─────────────────────────────────────
+let simTable = new Array(SIZE).fill(null).map(() => []);
+
+function hashFn(key) {
+  return [...key].reduce((s, c) => s + c.charCodeAt(0), 0) % SIZE;
+}
+
+function renderSim() {
+  const c = document.getElementById('simArray');
+  c.innerHTML = '';
+  for (let i = 0; i < SIZE; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'array-cell';
+    cell.id = 'sc' + i;
+    const items = simTable[i];
+    if (items.length === 0) {
+      cell.innerHTML = `<div class="cell-value" style="color:var(--text3)">null</div><div class="cell-idx">[${i}]</div>`;
+    } else {
+      cell.classList.add(items.length > 1 ? 'collision' : 'filled');
+      cell.innerHTML = `<div class="cell-value">${items.join(' / ')}</div><div class="cell-idx">[${i}]</div>`;
+      if (items.length > 1) {
+        const cnt = document.createElement('div');
+        cnt.className = 'cell-count';
+        cnt.textContent = items.length;
+        cell.appendChild(cnt);
+      }
+    }
+    c.appendChild(cell);
+  }
+  const total = simTable.reduce((s, a) => s + a.length, 0);
+  const cols = simTable.filter(a => a.length > 1).reduce((s, a) => s + a.length - 1, 0);
+  const lf = total / SIZE;
+  document.getElementById('mItems').textContent = total;
+  const lfEl = document.getElementById('mLF');
+  lfEl.textContent = lf.toFixed(2);
+  lfEl.className = 'metric-val ' + (lf < 0.4 ? 'green' : lf < 0.7 ? 'amber' : 'red');
+  const cEl = document.getElementById('mCol');
+  cEl.textContent = cols;
+  cEl.className = 'metric-val ' + (cols === 0 ? '' : cols < 3 ? 'amber' : 'red');
+  const bar = document.getElementById('lfBar');
+  bar.style.width = Math.min(lf * 100, 100) + '%';
+  bar.style.background = lf < 0.4 ? 'var(--green)' : lf < 0.7 ? 'var(--amber)' : 'var(--red)';
+}
+renderSim();
+
+function flashCell(i, cls) {
+  const c = document.getElementById('sc' + i);
+  if (!c) return;
+  c.classList.add(cls);
+  c.style.transform = 'scale(1.12)';
+  setTimeout(() => { c.style.transform = ''; c.classList.remove(cls); renderSim(); }, 700);
+}
+
+function setLog(html) {
+  document.getElementById('simLog').innerHTML = html;
+}
+
+function simInsert() {
+  const inp = document.getElementById('simInput');
+  const name = inp.value.trim();
+  if (!name) return;
+  const idx = hashFn(name);
+  const ascii = [...name].map(c => `<span class="hl-blue">${c.charCodeAt(0)}</span>`).join('+');
+  const total = [...name].reduce((s, c) => s + c.charCodeAt(0), 0);
+  const isCol = simTable[idx].length > 0 && !simTable[idx].includes(name);
+  const isUp = simTable[idx].includes(name);
+  if (!isUp) simTable[idx].push(name);
+  renderSim();
+  setTimeout(() => {
+    const c = document.getElementById('sc' + idx);
+    if (c) { c.style.transform = 'scale(1.15)'; setTimeout(() => c.style.transform = '', 400); }
+  }, 30);
+  setLog(`<div class="log-line"><span class="log-num">1</span> hash("${name}") = ${ascii} = <span class="hl-amber">${total}</span></div>
+<div class="log-line"><span class="log-num">2</span> ${total} mod ${SIZE} = <span class="hl-blue">${idx}</span></div>
+<div class="log-line"><span class="log-num">3</span> ${isUp ? `Update: "${name}" sudah ada di index ${idx}, value diperbarui` : isCol ? `<span class="hl-amber">COLLISION</span> di index ${idx}! "${name}" ditambahkan ke chain (chain panjang: ${simTable[idx].length})` : `"${name}" berhasil disimpan di index <span class="hl-green">${idx}</span>`}</div>`);
+  inp.value = '';
+}
+
+function simSearch() {
+  const inp = document.getElementById('simInput');
+  const name = inp.value.trim();
+  if (!name) return;
+  const idx = hashFn(name);
+  const found = simTable[idx].includes(name);
+  const chain = simTable[idx];
+  setLog(`<div class="log-line"><span class="log-num">1</span> hash("${name}") = <span class="hl-blue">${idx}</span> — langsung loncat ke index ini</div>
+<div class="log-line"><span class="log-num">2</span> bucket[${idx}] berisi: [${chain.length ? chain.join(', ') : 'kosong'}]</div>
+<div class="log-line"><span class="log-num">3</span> ${found ? `<span class="hl-green">DITEMUKAN</span> — operasi O(${chain.length})` : `<span class="hl-red">TIDAK ADA</span> — "${name}" tidak tersimpan`}</div>`);
+  if (found) flashCell(idx, 'highlight');
+  else flashCell(idx, 'not-found');
+}
+
+function simDelete() {
+  const inp = document.getElementById('simInput');
+  const name = inp.value.trim();
+  if (!name) return;
+  const idx = hashFn(name);
+  const before = simTable[idx].length;
+  simTable[idx] = simTable[idx].filter(n => n !== name);
+  const deleted = simTable[idx].length < before;
+  renderSim();
+  setLog(`<div class="log-line"><span class="log-num">1</span> hash("${name}") = <span class="hl-blue">${idx}</span></div>
+<div class="log-line"><span class="log-num">2</span> ${deleted ? `<span class="hl-green">DIHAPUS</span> — "${name}" berhasil dihapus dari index ${idx}` : `<span class="hl-red">GAGAL</span> — "${name}" tidak ditemukan`}</div>`);
+}
+
+function simReset() {
+  simTable = new Array(SIZE).fill(null).map(() => []);
+  renderSim();
+  setLog('Hash table telah direset. Semua slot kosong.');
+}
+
+function simQuick(name) {
+  document.getElementById('simInput').value = name;
+  simInsert();
+}
+
+// ─── SEPARATE CHAINING (SECTION 7) ──────────────────────────────
+let chainTable = new Array(SIZE).fill(null).map(() => []);
+
+function renderChain() {
+  const viz = document.getElementById('chainViz');
+  let html = '';
+  for (let i = 0; i < SIZE; i++) {
+    html += `<div class="chain-row"><div class="chain-idx">${i}</div>`;
+    if (chainTable[i].length === 0) {
+      html += `<div class="chain-slot" style="color:var(--text3)">null</div>`;
+    } else {
+      chainTable[i].forEach((name, j) => {
+        if (j > 0) html += `<div class="chain-arrow">→</div>`;
+        html += `<div class="chain-slot ${j===0?'filled':'chained'}">${name}</div>`;
+      });
+    }
+    html += '</div>';
+  }
+  document.getElementById('chainViz').innerHTML = html;
+}
+renderChain();
+
+function chainQuick(name) {
+  const idx = hashFn(name);
+  const isCol = chainTable[idx].length > 0 && !chainTable[idx].includes(name);
+  if (!chainTable[idx].includes(name)) chainTable[idx].push(name);
+  renderChain();
+  const total = [...name].reduce((s, c) => s + c.charCodeAt(0), 0);
+  document.getElementById('chainLog').innerHTML = `"${name}" → ASCII sum = <span class="hl-amber">${total}</span> → <span class="hl-amber">${total}</span> mod ${SIZE} = <span class="hl-blue">${idx}</span>${isCol ? ` → <span class="hl-amber">COLLISION</span> — ditambahkan ke chain di index ${idx} (posisi ke-${chainTable[idx].length})` : ` → slot tersedia → disimpan di index <span class="hl-green">${idx}</span>`}`;
+}
+
+function chainReset() {
+  chainTable = new Array(SIZE).fill(null).map(() => []);
+  renderChain();
+  document.getElementById('chainLog').textContent = 'Direset. Coba insert nama.';
+}
+
+// ─── OPEN ADDRESSING (SECTION 8) ────────────────────────────────
+let oaTable = new Array(SIZE).fill(null);
+
+function renderOA() {
+  const c = document.getElementById('oaArray');
+  c.innerHTML = '';
+  for (let i = 0; i < SIZE; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'array-cell';
+    cell.id = 'oa' + i;
+    if (!oaTable[i]) {
+      cell.innerHTML = `<div class="cell-value" style="color:var(--text3)">null</div><div class="cell-idx">[${i}]</div>`;
+    } else {
+      cell.classList.add('filled');
+      cell.innerHTML = `<div class="cell-value">${oaTable[i]}</div><div class="cell-idx">[${i}]</div>`;
+    }
+    c.appendChild(cell);
+  }
+}
+renderOA();
+
+function oaQuick(name) {
+  const orig = hashFn(name);
+  let idx = orig, probes = 0, probeLog = [];
+  while (oaTable[idx] !== null && oaTable[idx] !== name) {
+    probeLog.push(idx);
+    idx = (idx + 1) % SIZE;
+    probes++;
+    if (probes >= SIZE) { document.getElementById('oaLog').innerHTML = '<span class="hl-red">Table penuh! Tidak bisa insert.</span>'; return; }
+  }
+  oaTable[idx] = name;
+  renderOA();
+  const total = [...name].reduce((s, c) => s + c.charCodeAt(0), 0);
+  const logEl = document.getElementById('oaLog');
+  if (probes === 0) {
+    logEl.innerHTML = `"${name}" → hash = <span class="hl-blue">${orig}</span> → slot kosong → simpan di index <span class="hl-green">${idx}</span>`;
+    const c = document.getElementById('oa' + idx);
+    if (c) { c.style.transform = 'scale(1.15)'; setTimeout(() => c.style.transform = '', 400); }
+  } else {
+    logEl.innerHTML = `"${name}" → hash = <span class="hl-amber">${orig}</span> → <span class="hl-amber">COLLISION</span> → probe: [${probeLog.join('→')}] → simpan di index <span class="hl-green">${idx}</span> (${probes} langkah probe)`;
+    probeLog.forEach(pi => {
+      const c = document.getElementById('oa' + pi);
+      if (c) { c.classList.add('probe'); setTimeout(() => { c.classList.remove('probe'); }, 1200); }
+    });
+    setTimeout(() => {
+      const c = document.getElementById('oa' + idx);
+      if (c) { c.style.transform = 'scale(1.15)'; setTimeout(() => c.style.transform = '', 400); }
+    }, 400);
+  }
+}
+
+function oaReset() {
+  oaTable = new Array(SIZE).fill(null);
+  renderOA();
+  document.getElementById('oaLog').textContent = 'Direset. Coba insert nama.';
+}
+</script>
+</body>
+</html>

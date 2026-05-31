@@ -1,0 +1,44 @@
+S-tee,Minuman,3000,2,5,16
+
+print("\n" + "=" * 48)
+
+Program pada tugas ini diimplementasikan menggunakan bahasa Python dengan struktur data utama berupa array paralel. Data barang disimpan dalam beberapa array, yaitu nama_barang, kategori, harga, stok, batas_minimum_stok, dan hari_tidak_terjual, dengan kapasitas maksimum KAPASITAS = 40. Setiap indeks pada seluruh array tersebut merepresentasikan satu barang yang sama. Dengan demikian, pengolahan data utama selama program berjalan tetap menggunakan array, bukan struktur data lain.
+Selain menggunakan array, program ini juga memanfaatkan file CSV sebagai media penyimpanan data permanen. File yang digunakan adalah barang jualan TK.csv. Pada saat program dijalankan, data dari file CSV dimuat terlebih dahulu ke dalam array melalui fungsi load_data_dari_csv(). Setelah pengguna menambah, menghapus, atau mengubah data barang, isi array akan disimpan kembali ke file CSV melalui fungsi simpan_data_ke_csv(). Dengan demikian, CSV hanya berfungsi sebagai tempat penyimpanan eksternal, sedangkan struktur data utama yang digunakan untuk pemrosesan data tetap array paralel.
+Program ini juga sudah memenuhi operasi utama yang diminta pada tugas, yaitu penambahan data melalui fungsi tambah_barang(), penghapusan data melalui fungsi hapus_barang(), traversal atau akses data melalui fungsi tampilkan_semua_barang(), pencarian data melalui fungsi cari_barang() dan cari_index(), pembaruan data melalui fungsi ubah_barang(), serta analisis sederhana melalui fungsi cek_restock() dan cek_kurang_laku(). Selain itu, program dibuat secara modular dengan fungsi-fungsi terpisah sesuai tugasnya. Program juga dilengkapi validasi input, validasi data CSV, serta menu reload data dari CSV agar data dalam array dapat dimuat ulang dari file jika diperlukan.
+
+2. Menampilkan Seluruh Data Barang
+Pengguna memilih menu 3. Tampilkan seluruh data barang. Sistem menampilkan seluruh data barang yang tersedia, yaitu sebanyak 39 barang, yang terdiri dari kategori makanan dan minuman. Data tersebut ditampilkan dalam bentuk tabel yang berisi nama barang, kategori, harga, stok, batas minimum stok, dan hari tidak terjual. Proses ini menunjukkan bahwa program mampu melakukan traversal terhadap seluruh array aktif untuk menampilkan semua data barang secara berurutan.
+3. Menambahkan Data Barang Baru
+Pengguna memilih menu 1. Tambah barang, lalu memasukkan data barang baru sebagai berikut:
+•	Nama barang: Biskuat
+•	Kategori: Makanan
+•	Harga: 2500
+•	Stok: 14
+•	Batas minimum stok: 5
+•	Hari tidak terjual: 1
+Setelah data dimasukkan, sistem menampilkan pesan: "Barang berhasil ditambahkan dan disimpan ke CSV." Hal ini menunjukkan bahwa data baru berhasil dimasukkan ke array pada indeks berikutnya, lalu langsung disimpan ke file CSV agar perubahan tersimpan secara permanen.
+4. Menampilkan Seluruh Data Setelah Penambahan
+Pengguna kembali memilih menu 3. Tampilkan seluruh data barang. Sistem menampilkan seluruh data barang dan jumlah total berubah menjadi 40 barang. Barang Biskuat muncul pada baris terakhir, yang menandakan bahwa data baru berhasil ditambahkan ke struktur array dan juga sudah tersimpan dengan benar.
+5. Menguji Kondisi Array Penuh
+Pengguna kembali memilih menu 1. Tambah barang. Karena jumlah data sudah mencapai kapasitas maksimum array, sistem menampilkan pesan: "Data penuh. Tidak bisa menambah barang baru." Bagian ini sangat penting karena menunjukkan bahwa program benar-benar menerapkan konsep array dengan kapasitas tetap, yaitu maksimal 40 data barang.
+6. Menghapus Data Barang
+Pengguna memilih menu 2. Hapus barang, lalu memasukkan nama barang "Mie Lidi". Sistem menampilkan pesan: "Barang 'Mie Lidi' berhasil dihapus." Setelah itu, ketika data ditampilkan kembali, jumlah total data berkurang dari 40 menjadi 39 barang. Hal ini menunjukkan bahwa operasi penghapusan berhasil dilakukan, dan data setelah posisi barang yang dihapus telah digeser ke kiri sehingga tidak ada slot kosong di tengah array.
+7. Mencari Data Barang
+Pengguna memilih menu 4. Cari data barang, lalu memasukkan nama barang Biskuat. Sistem berhasil menemukan data tersebut dan menampilkan informasi nama barang, kategori, harga, stok, batas minimum stok, dan hari tidak terjual. Hal ini menunjukkan bahwa program mampu melakukan pencarian data barang berdasarkan nama menggunakan pencarian linear pada array.
+8. Mengubah Data Barang
+Pengguna memilih menu 5. Ubah data barang, lalu memilih barang Biskuat dan mengubah harga dari 2500 menjadi 3000. Setelah perubahan dilakukan, sistem menampilkan pesan: "Data barang berhasil diubah dan CSV sudah diperbarui." Ketika barang Biskuat dicari kembali, harga yang ditampilkan sudah berubah menjadi Rp 3000. Hal ini menunjukkan bahwa perubahan data berhasil dilakukan pada array dan langsung disinkronkan ke file CSV.
+9. Mengecek Barang yang Perlu Direstock
+Pengguna memilih menu 6. Cek barang yang perlu restock. Sistem menampilkan satu barang yang memenuhi kondisi restock, yaitu Yakult, dengan stok 4 dan batas minimum stok 6. Hal ini menunjukkan bahwa program berhasil melakukan analisis sederhana dengan memeriksa kondisi stok <= batas_minimum_stok pada seluruh data barang.
+10. Mengecek Barang yang Kurang Laku
+Pengguna memilih menu 7. Cek barang yang kurang laku. Sistem menampilkan beberapa barang yang memenuhi kriteria kurang laku, yaitu Qtela Singkong Balado, Cheetos Jagung Bakar, Roma Kelapa, dan Tic Tac Pedas. Barang-barang tersebut ditampilkan karena memenuhi kondisi stok masih cukup banyak dan hari tidak terjual cukup tinggi. Ini menunjukkan bahwa program tidak hanya menyimpan data, tetapi juga dapat melakukan analisis sederhana terhadap data yang tersimpan.
+11. Reload Data dari CSV
+Pengguna memilih menu 8. Reload data dari CSV. Sistem menampilkan pesan: "Data berhasil dimuat ulang dari CSV." Hal ini menunjukkan bahwa program mampu memuat kembali isi file CSV ke dalam array, sehingga data aktif di memori dapat disesuaikan kembali dengan data yang tersimpan pada file.
+12. Keluar dari Program
+Pengguna memilih menu 9. Keluar. Sistem menampilkan pesan: "Program selesai. Sampai jumpa." Hal ini menandakan bahwa program berakhir dengan normal.
+Kesimpulan Simulasi
+Berdasarkan simulasi tersebut, program telah berhasil menjalankan seluruh fungsi utama yang dibutuhkan, yaitu memuat data dari CSV, menampilkan data, menambah barang, menangani kondisi array penuh, menghapus barang, mencari barang, mengubah data, mengecek barang yang perlu direstock, mengecek barang yang kurang laku, memuat ulang data dari CSV, dan keluar dari program. Simulasi ini menunjukkan bahwa implementasi struktur data array pada program berjalan dengan baik, lengkap, dan sesuai dengan kebutuhan kasus pencatatan stok barang jajanan dan minuman di sekolah TK.
+
+
+Goodrich, M. T., Tamassia, R., & Goldwasser, M. H. (2013). Data Structures and Algorithms in Python. John Wiley & Sons.
+Lambert, K. A. (2019). Fundamentals of Python: Data Structures (2nd ed.). Cengage.
+Wengrow, J. (2020). A Common-Sense Guide to Data Structures and Algorithms (2nd ed.). Pragmatic Bookshelf.

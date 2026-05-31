@@ -1,0 +1,20 @@
+hitung:
+        pushq   %rbp
+        movq    %rsp, %rbp
+        subq    $16, %rsp	; alokasi 16 byte ruang lokal di stack
+        movl    %ecx, 16(%rbp)	; simpan a ke stack
+        movl    %edx, 24(%rbp)	; simpan b ke stack
+        movl    16(%rbp), %edx	; load a dari stack
+        movl    24(%rbp), %eax	; load b dari stack
+        addl    %edx, %eax	; x = a + b
+        movl    %eax, -4(%rbp)	; simpan x ke stack
+        movl    -4(%rbp), %eax	; load x dari stack
+        addq    $16, %rsp	; bebaskan ruang lokal
+        popq    %rbp
+        ret
+
+
+
+hitung:
+        leal    (%rcx,%rdx), %eax
+        ret

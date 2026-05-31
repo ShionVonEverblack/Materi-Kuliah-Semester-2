@@ -1,0 +1,188 @@
+
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+.wrap { padding:0.5rem 0 1.5rem; font-family:var(--font-sans); }
+.row { display:flex; align-items:center; gap:0; margin-bottom:3px; }
+.lbl {
+  font-family:var(--font-mono); font-size:9.5px;
+  width:248px; min-width:248px; padding-right:8px;
+  line-height:1.4; color:var(--color-text-secondary);
+}
+.lbl.raw  { color:#A32D2D; }
+.lbl.calc { color:#0C4A6E; }
+.lbl.ovh  { color:var(--color-text-tertiary); }
+.cell {
+  width:38px; min-width:38px; height:26px;
+  border-radius:3px; display:flex; align-items:center;
+  justify-content:center; font-size:9px; font-weight:500;
+  margin-right:2px; flex-shrink:0;
+}
+.IF  { background:#DBEAFE; color:#1E3A8A; }
+.ID  { background:#D1FAE5; color:#064E3B; }
+.EX  { background:#FEF3C7; color:#78350F; }
+.ME  { background:#FFE4E6; color:#881337; }
+.WB  { background:#EDE9FE; color:#3B0764; }
+.ST  { background:#FEF2F2; color:#A32D2D; font-size:8px; border:1px dashed #FCA5A5; }
+.MT  { background:transparent; border:0.5px solid var(--color-border-tertiary); opacity:0.18; }
+.hdr-row { display:flex; align-items:center; gap:0; margin-bottom:5px; }
+.hdr-lbl { width:248px; min-width:248px; }
+.hdr-cc  { width:38px; min-width:38px; margin-right:2px; text-align:center; font-size:9px; color:var(--color-text-secondary); }
+.group-hdr {
+  font-size:10.5px; font-weight:500; padding:4px 8px;
+  border-radius:5px; margin:10px 0 5px;
+}
+.g-ovh { background:var(--color-background-secondary); color:var(--color-text-secondary); }
+.g-raw { background:#FEF2F2; color:#991B1B; }
+.g-calc{ background:#EFF6FF; color:#0C4A6E; }
+.divider { height:0.5px; background:var(--color-border-tertiary); margin:8px 0; }
+.note { font-size:10.5px; padding:6px 10px; border-radius:6px; margin:5px 0; line-height:1.7; }
+.note-r { background:#FEF2F2; color:#991B1B; }
+.note-g { background:#F0FDF4; color:#166534; }
+.note-b { background:#EFF6FF; color:#1E3A8A; }
+.badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:500; margin:2px 3px; }
+.br { background:#FEE2E2; color:#991B1B; }
+.bg { background:#DCFCE7; color:#14532D; }
+.stat-row { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
+.stat { flex:1; min-width:90px; background:var(--color-background-secondary); border-radius:6px; padding:8px 6px; text-align:center; }
+.stat-n { font-size:22px; font-weight:500; }
+.stat-l { font-size:9.5px; color:var(--color-text-secondary); margin-top:2px; }
+.arrow-label { font-size:9px; color:#A32D2D; margin-left:4px; }
+</style>
+
+<h2 class="sr-only">Timing diagram pipeline untuk assembly O0 fungsi hitung: pushq sampai ret dengan RAW hazard</h2>
+
+<div class="wrap">
+
+<div class="hdr-row">
+  <div class="hdr-lbl"></div>
+  <div class="hdr-cc">CC1</div><div class="hdr-cc">CC2</div><div class="hdr-cc">CC3</div>
+  <div class="hdr-cc">CC4</div><div class="hdr-cc">CC5</div><div class="hdr-cc">CC6</div>
+  <div class="hdr-cc">CC7</div><div class="hdr-cc">CC8</div><div class="hdr-cc">CC9</div>
+  <div class="hdr-cc">CC10</div><div class="hdr-cc">CC11</div><div class="hdr-cc">CC12</div>
+  <div class="hdr-cc">CC13</div><div class="hdr-cc">CC14</div><div class="hdr-cc">CC15</div>
+</div>
+
+<div class="group-hdr g-ovh">Setup frame — overhead (tidak ada pekerjaan nyata)</div>
+
+<div class="row">
+  <div class="lbl ovh">pushq %rbp</div>
+  <div class="cell IF">IF</div><div class="cell ID">ID</div><div class="cell EX">EX</div><div class="cell ME">MEM</div><div class="cell WB">WB</div>
+  <div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div>
+  <div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div>
+</div>
+
+<div class="row">
+  <div class="lbl ovh">movq %rsp, %rbp</div>
+  <div class="cell MT"></div>
+  <div class="cell IF">IF</div><div class="cell ID">ID</div><div class="cell EX">EX</div><div class="cell ME">MEM</div><div class="cell WB">WB</div>
+  <div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div>
+  <div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div>
+</div>
+
+<div class="row">
+  <div class="lbl ovh">subq $16, %rsp</div>
+  <div class="cell MT"></div><div class="cell MT"></div>
+  <div class="cell IF">IF</div><div class="cell ID">ID</div><div class="cell EX">EX</div><div class="cell ME">MEM</div><div class="cell WB">WB</div>
+  <div class="cell MT"></div><div class="cell MT"></div>
+  <div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div>
+</div>
+
+<div class="group-hdr g-raw">Spill parameter ke stack — tidak perlu, penyebab RAW hazard</div>
+
+<div class="row">
+  <div class="lbl raw">movl %ecx, 16(%rbp) ; simpan a</div>
+  <div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div>
+  <div class="cell IF">IF</div><div class="cell ID">ID</div><div class="cell EX">EX</div><div class="cell ME">MEM</div><div class="cell WB">WB</div>
+  <div class="cell MT"></div>
+  <div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div>
+</div>
+
+<div class="row">
+  <div class="lbl raw">movl %edx, 24(%rbp) ; simpan b</div>
+  <div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div>
+  <div class="cell IF">IF</div><div class="cell ID">ID</div><div class="cell EX">EX</div><div class="cell ME">MEM</div><div class="cell WB">WB</div>
+  <div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div>
+</div>
+
+<div class="group-hdr g-raw">Load kembali dari stack — RAW hazard: data baru saja disimpan</div>
+
+<div class="row">
+  <div class="lbl raw">movl 16(%rbp), %edx ; load a ←RAW</div>
+  <div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div>
+  <div class="cell IF">IF</div><div class="cell ST">stall</div><div class="cell ST">stall</div>
+  <div class="cell ID">ID</div><div class="cell EX">EX</div><div class="cell ME">MEM</div><div class="cell WB">WB</div>
+  <div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div>
+</div>
+
+<div class="row">
+  <div class="lbl raw">movl 24(%rbp), %eax ; load b ←RAW</div>
+  <div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div>
+  <div class="cell IF">IF</div><div class="cell ST">stall</div><div class="cell ST">stall</div>
+  <div class="cell ID">ID</div><div class="cell EX">EX</div><div class="cell ME">MEM</div><div class="cell WB">WB</div>
+  <div class="cell MT"></div><div class="cell MT"></div>
+</div>
+
+<div class="group-hdr g-calc">Perhitungan nyata — hanya 1 instruksi dari 12 total</div>
+
+<div class="row">
+  <div class="lbl calc">addl %edx, %eax ; x = a + b</div>
+  <div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div>
+  <div class="cell IF">IF</div><div class="cell ID">ID</div>
+  <div class="cell ST">stall</div>
+  <div class="cell EX">EX</div><div class="cell ME">MEM</div><div class="cell WB">WB</div>
+  <div class="cell MT"></div>
+</div>
+
+<div class="group-hdr g-raw">Simpan & load ulang hasil — RAW hazard lagi</div>
+
+<div class="row">
+  <div class="lbl raw">movl %eax, -4(%rbp) ; simpan x ←RAW</div>
+  <div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div>
+  <div class="cell IF">IF</div><div class="cell ST">stall</div>
+  <div class="cell ID">ID</div><div class="cell EX">EX</div><div class="cell ME">MEM</div><div class="cell WB">WB</div>
+</div>
+
+<div class="row">
+  <div class="lbl raw">movl -4(%rbp), %eax ; load x ←RAW</div>
+  <div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div><div class="cell MT"></div>
+  <div class="cell IF">IF</div><div class="cell ST">stall</div><div class="cell ST">stall</div>
+  <div class="cell ID">ID</div><div class="cell EX">EX</div><div class="cell ME">MEM</div>
+</div>
+
+<div class="divider"></div>
+
+<div class="stat-row">
+  <div class="stat">
+    <div class="stat-n" style="color:#0C4A6E;">1</div>
+    <div class="stat-l">instruksi hitung</div>
+  </div>
+  <div class="stat">
+    <div class="stat-n" style="color:#991B1B;">6</div>
+    <div class="stat-l">instruksi spill/load</div>
+  </div>
+  <div class="stat">
+    <div class="stat-n" style="color:#A32D2D;">6</div>
+    <div class="stat-l">stall cycle</div>
+  </div>
+  <div class="stat">
+    <div class="stat-n" style="color:#78350F;">15+</div>
+    <div class="stat-l">CC untuk selesai</div>
+  </div>
+</div>
+
+<div class="note note-r">
+  <strong>4 titik RAW hazard</strong> — setiap kali nilai disimpan ke stack lalu langsung dibaca lagi.
+  Pipeline terpaksa memasukkan stall (bubble) karena data belum sampai ke cache saat instruksi berikutnya butuh.
+</div>
+
+<div class="note note-b">
+  <strong>Hanya 1 dari 12 instruksi</strong> yang benar-benar menghitung (addl).
+  Sisanya adalah perjalanan pulang-pergi ke stack yang tidak memberi manfaat apapun.
+</div>
+
+<div class="note note-g">
+  <strong>O2 akan menyelesaikan pekerjaan yang sama dalam 2 instruksi tanpa stall</strong> —
+  leal (%rcx,%rdx), %eax kemudian ret. Tidak ada akses stack, tidak ada RAW hazard.
+</div>
+
+</div>

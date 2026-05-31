@@ -1,0 +1,148 @@
+
+**********************************************************************
+*                                                                    *
+*   PROGRAM PENCARIAN KOS OPTIMAL DI SEKITAR KAMPUS             *
+*   Menggunakan Algoritma A* (A-Star) Search                     *
+*                                                                    *
+*   Start: S (Titik Awal Mahasiswa)                              *
+*   Goal : G (Lokasi Kos Tujuan)                                 *
+*                                                                    *
+**********************************************************************
+
+======================================================================
+              GRAF AREA SEKITAR KAMPUS
+======================================================================
+
+  Node  | Heuristik h(n) |  Tetangga (biaya)
+  ------+----------------+------------------------------
+    S   |        0       |  A(100), B(3), E(14), F(4)
+    A   |       60       |  C(4), S(100)
+    B   |       50       |  S(3), D(4)
+    C   |       55       |  A(4), I(50)
+    D   |       50       |  B(4), I(50)
+    E   |       56       |  S(14), H(16)
+    F   |       50       |  S(4), H(16)
+    H   |       39       |  E(16), F(16), I(30)
+    I   |        0       |  C(50), D(50), H(30), G(10)
+    G   |        0       |  I(10)
+
+  Visualisasi Graf:
+
+              A(60)
+             / \
+           4/  100\
+           /       \
+        C(55)     S(0)-----B(50)
+          |      / | \   3   |
+          |   14/  |  \4     |4
+          |   /    |   \     |
+         50  E(56) |  F(50)  D(50)
+          |   \  14|  /       |
+          |  16\   | /16     50
+          |     \  |/         |
+          |     H(39)         |
+          |       |           |
+          |     30|           |
+          |       |           |
+          +----I(0)----------+
+                |
+              10|
+                |
+              G(0)
+
+======================================================================
+          PROSES ALGORITMA A* SEARCH
+======================================================================
+
+Langkah 1:
+  Ekspansi node : S
+  g(S) = 0, h(S) = 0, f(S) = 0
+  Jalur saat ini: S
+  Closed set    : {'S'}
+  Tetangga dari S:
+    -> A: g=100, h=60, f=160
+    -> B: g=3, h=50, f=53
+    -> E: g=14, h=56, f=70
+    -> F: g=4, h=50, f=54
+  Open list     : [('B', 'f=53'), ('F', 'f=54'), ('E', 'f=70'), ('A', 'f=160')]
+
+Langkah 2:
+  Ekspansi node : B
+  g(B) = 3, h(B) = 50, f(B) = 53
+  Jalur saat ini: S -> B
+  Closed set    : {'S', 'B'}
+  Tetangga dari B:
+    -> S: (sudah di closed set, dilewati)
+    -> D: g=7, h=50, f=57
+  Open list     : [('F', 'f=54'), ('D', 'f=57'), ('E', 'f=70'), ('A', 'f=160')]
+
+Langkah 3:
+  Ekspansi node : F
+  g(F) = 4, h(F) = 50, f(F) = 54
+  Jalur saat ini: S -> F
+  Closed set    : {'S', 'F', 'B'}
+  Tetangga dari F:
+    -> S: (sudah di closed set, dilewati)
+    -> H: g=20, h=39, f=59
+  Open list     : [('D', 'f=57'), ('H', 'f=59'), ('E', 'f=70'), ('A', 'f=160')]
+
+Langkah 4:
+  Ekspansi node : D
+  g(D) = 7, h(D) = 50, f(D) = 57
+  Jalur saat ini: S -> B -> D
+  Closed set    : {'S', 'F', 'B', 'D'}
+  Tetangga dari D:
+    -> B: (sudah di closed set, dilewati)
+    -> I: g=57, h=0, f=57
+  Open list     : [('I', 'f=57'), ('H', 'f=59'), ('E', 'f=70'), ('A', 'f=160')]
+
+Langkah 5:
+  Ekspansi node : I
+  g(I) = 57, h(I) = 0, f(I) = 57
+  Jalur saat ini: S -> B -> D -> I
+  Closed set    : {'B', 'F', 'S', 'I', 'D'}
+  Tetangga dari I:
+    -> C: g=107, h=55, f=162
+    -> D: (sudah di closed set, dilewati)
+    -> H: g=87, h=39, f=126
+    -> G: g=67, h=0, f=67
+  Open list     : [('H', 'f=59'), ('G', 'f=67'), ('E', 'f=70'), ('H', 'f=126'), ('A', 'f=160'), ('C', 'f=162')]
+
+Langkah 6:
+  Ekspansi node : H
+  g(H) = 20, h(H) = 39, f(H) = 59
+  Jalur saat ini: S -> F -> H
+  Closed set    : {'H', 'B', 'F', 'S', 'I', 'D'}
+  Tetangga dari H:
+    -> E: g=36, h=56, f=92
+    -> F: (sudah di closed set, dilewati)
+    -> I: (sudah di closed set, dilewati)
+  Open list     : [('G', 'f=67'), ('E', 'f=70'), ('E', 'f=92'), ('H', 'f=126'), ('A', 'f=160'), ('C', 'f=162')]
+
+Langkah 7:
+  Ekspansi node : G
+  g(G) = 67, h(G) = 0, f(G) = 67
+  Jalur saat ini: S -> B -> D -> I -> G
+
+  >>> GOAL 'G' DITEMUKAN! <<<
+
+======================================================================
+              HASIL PENCARIAN A* SEARCH
+======================================================================
+
+  Jalur Terpendek : S -> B -> D -> I -> G
+  Total Biaya     : 67
+  Jumlah Langkah  : 7
+  Jumlah Node     : 5 node
+
+  Rincian Biaya per Segmen:
+  Dari   Ke     Biaya   
+  ------ ------ --------
+  S      B      3       
+  B      D      4       
+  D      I      50      
+  I      G      10      
+  ------ ------ --------
+  TOTAL         67      
+
+======================================================================

@@ -1,0 +1,10 @@
+^C:\USERS\HYPE\ONEDRIVE\DESKTOP\KULIAH\SEMESTER2\ARSITEKTUR-DAN-SISTEM-KOMPUTER\PRAKTIKUM\PRAKTIKUM6\BUILD\CMAKEFILES\A9338AED0FB8E4AE4AF22E50192E6038\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -SC:/Users/Hype/OneDrive/Desktop/Kuliah/Semester2/Arsitektur-dan-Sistem-Komputer/Praktikum/Praktikum6 -BC:/Users/Hype/OneDrive/Desktop/Kuliah/Semester2/Arsitektur-dan-Sistem-Komputer/Praktikum/Praktikum6/build --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file C:/Users/Hype/OneDrive/Desktop/Kuliah/Semester2/Arsitektur-dan-Sistem-Komputer/Praktikum/Praktikum6/build/OpenCLTest.slnx
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
