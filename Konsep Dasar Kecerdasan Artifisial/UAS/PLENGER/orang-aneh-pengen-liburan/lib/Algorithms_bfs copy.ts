@@ -3,11 +3,11 @@ import { haversineKm } from "./Algorithms";
 
 interface BFSState {
   location:        NodePOI;
-  time:            number;       // menit dari 00:00
+  time:            number;       
   visited:         Set<string>;
   budgetUsed:      number;
-  path:            NodePOI[];    // jejak rute yang sudah dilalui
-  depth:           number;       // level kedalaman dari start
+  path:            NodePOI[];    
+  depth:           number;       
 }
 
 function passesConstraintsBFS(
@@ -18,20 +18,20 @@ function passesConstraintsBFS(
   dailyDistanceSoFar: number
 ): boolean {
   const hour = Math.floor(state.time / 60);
-  if (hour < (poi.openHour  ?? 8))                  return false; // jam buka
-  if (hour > (poi.closeHour ?? 21))                 return false; // jam tutup
-  if (dailyDistanceSoFar + distanceFromLastKm > 50) return false; // maks 50 km/hari
-  if (withFamily && !poi.familyFriendly)            return false; // family filter
-  if (state.visited.has(poi.id))                    return false; // sudah dikunjungi
+  if (hour < (poi.openHour  ?? 8))                  return false; 
+  if (hour > (poi.closeHour ?? 21))                 return false; 
+  if (dailyDistanceSoFar + distanceFromLastKm > 50) return false; 
+  if (withFamily && !poi.familyFriendly)            return false; 
+  if (state.visited.has(poi.id))                    return false; 
   return true;
 }
 
 export interface BFSResult {
   route:           NodePOI[];
   totalCost:       number;
-  totalSteps:      number;       // jumlah langkah (depth)
-  nodesExplored:   number;       // total node yang dievaluasi
-  executionTimeMs: number;       // waktu eksekusi dalam milidetik
+  totalSteps:      number;       
+  nodesExplored:   number;       
+  executionTimeMs: number;      
 }
 
 export function bfsSearchDay(
