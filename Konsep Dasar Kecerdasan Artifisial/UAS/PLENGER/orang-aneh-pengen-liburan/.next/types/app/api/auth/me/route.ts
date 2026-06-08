@@ -1,4 +1,4 @@
-// File: H:\laragon\www\orang-aneh-pengen-liburan\app\api\auth\me\route.ts
+// File: C:\Users\Hype\OneDrive\Desktop\Kuliah\Semester2\Konsep Dasar Kecerdasan Artifisial\UAS\PLENGER\orang-aneh-pengen-liburan\app\api\auth\me\route.ts
 import * as entry from '../../../../../../app/api/auth/me/route.js'
 import type { NextRequest } from 'next/server.js'
 

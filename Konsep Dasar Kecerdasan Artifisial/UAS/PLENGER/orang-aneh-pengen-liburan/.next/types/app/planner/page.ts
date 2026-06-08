@@ -1,4 +1,4 @@
-// File: H:\laragon\www\orang-aneh-pengen-liburan\app\planner\page.tsx
+// File: C:\Users\Hype\OneDrive\Desktop\Kuliah\Semester2\Konsep Dasar Kecerdasan Artifisial\UAS\PLENGER\orang-aneh-pengen-liburan\app\planner\page.tsx
 import * as entry from '../../../../app/planner/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 
